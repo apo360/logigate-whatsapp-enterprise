@@ -15,13 +15,13 @@ class SurfaceTest extends TestCase
     {
         Event::listen(QueryExecuted::class, fn () => $this->fail('A fundação não deve consultar a base para responder.'));
 
-        $this->get('/')->assertOk()->assertSee('Logigate WhatsApp Enterprise')->assertSee('Fundação do projecto');
+        $this->get('/')->assertOk()->assertSee('Logigate WhatsApp Enterprise')->assertSee('Identidade, empresas e canais');
         $this->get('/up')->assertOk();
         $this->getJson('/api/v1/status')->assertOk()->assertExactJson([
             'status' => 'ok',
             'name' => 'Logigate WhatsApp Enterprise',
-            'version' => '0.1.0',
-            'stage' => 'foundation',
+            'version' => '0.2.0',
+            'stage' => 'identity_and_channels',
         ]);
 
         $this->assertSame([], DB::getConnections());
@@ -31,12 +31,12 @@ class SurfaceTest extends TestCase
     {
         Livewire::test(FoundationStatus::class)
             ->assertSee('Logigate WhatsApp Enterprise')
-            ->assertSee('Fundação do projecto');
+            ->assertSee('Identidade, empresas e canais');
     }
 
     public function test_no_business_or_meta_endpoints_are_exposed_in_this_lot(): void
     {
-        foreach (['/api/v1/messages', '/api/webhooks/whatsapp', '/login', '/portal-cliente/Validar-Codigo'] as $path) {
+        foreach (['/api/v1/messages', '/api/webhooks/whatsapp', '/portal-cliente/Validar-Codigo'] as $path) {
             $this->getJson($path)->assertNotFound();
             $this->postJson($path)->assertNotFound();
         }

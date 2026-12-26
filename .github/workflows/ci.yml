@@ -37,10 +37,10 @@ jobs:
       - run: npm run build
       - run: composer lint
       - run: composer analyse
-      - run: php vendor/bin/phpunit --log-junit storage/logs/lote-01-junit.xml
+      - run: php vendor/bin/phpunit --log-junit storage/logs/phpunit-junit.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: testes-php-${{ matrix.php }}
-          path: storage/logs/lote-01-junit.xml
+          path: storage/logs/phpunit-junit.xml
           if-no-files-found: ignore

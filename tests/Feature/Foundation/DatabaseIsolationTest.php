@@ -31,7 +31,7 @@ class DatabaseIsolationTest extends TestCase
             $this->assertTrue(Schema::connection('testing')->hasTable($table));
         }
 
-        $this->assertFalse(Schema::connection('testing')->hasTable('users'));
+        $this->assertTrue(Schema::connection('testing')->hasTable('users'));
         $this->assertFalse(Schema::connection('testing')->hasTable('empresa_integracoes'));
         $this->assertFalse(Schema::connection('testing')->hasTable('portal_access_notifications'));
     }

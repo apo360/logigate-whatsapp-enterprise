@@ -1,19 +1,21 @@
 # Logigate WhatsApp Enterprise
 
-Fundação autónoma do produto, LOTE 01. Laravel 12, PHP 8.4.1+, Livewire 3, Blade, Tailwind 3 e Spatie Permission. O ERP e a integração Meta existentes não foram alterados.
+Produto autónomo com os LOTES 01 e 02 implementados e validados localmente. Laravel 12, PHP 8.4.1+, Livewire 3, Blade, Tailwind 3 e Spatie Permission. O ERP e a integração Meta existentes não foram alterados.
 
 ## Estado
 
-Disponíveis: página inicial, GET /up e GET /api/v1/status, organização modular inicial, ambiente independente, testes isolados, análise estática e pipeline de qualidade. Nenhuma autenticação empresarial, canal Meta, envio, webhook de negócio ou integração central está activa. Não é uma release pronta para produção.
+Disponíveis: fundação modular, identidade central preparada, MFA, empresas/memberships, permissões por tenant e gestão local de contas/números/credenciais cifradas. A integração central é testada com mocks e está desactivada por omissão, à espera de credenciais exclusivas. O vínculo inicial a empresas tem provisionamento manual verificado, sem directório central inventado.
+
+Não existe transporte Meta, envio, caixa de entrada ou integração com o portal do ERP. Não é uma release pronta para produção. Ver o [relatório LOTE 02](docs/progress/LOTE-02.md) e a [operação](docs/operations/lote-02.md).
 
 ## Preparação local
 
 Requisitos: PHP 8.4.1+ com extensões indicadas pelo Composer, Node 24 e Composer 2. Os locks fixam a resolução exacta.
 
 1. Executar `composer install` e `npm ci`.
-2. Criar `.env` a partir **deste** `.env.example`, sem importar ambientes de outros projectos.
-3. Executar `php artisan key:generate` para gerar uma chave exclusiva, nunca versionada.
-4. Criar um ficheiro SQLite vazio em `database/development.sqlite`, caso ainda não exista. Não há necessidade de migrar para abrir a página inicial.
+2. Numa instalação nova, criar `.env` a partir **deste** `.env.example`, sem importar ambientes de outros projectos.
+3. Apenas numa instalação nova sem APP_KEY, executar `php artisan key:generate` para gerar uma chave exclusiva, nunca versionada. Não substituir um .env existente nem regenerar a chave de uma instalação com segredos cifrados.
+4. Criar um ficheiro SQLite vazio em `database/development.sqlite`, caso ainda não exista. Para identidade e canais, executar `php tools/migrate-local.php`; o executor só aceita este SQLite local.
 5. Executar `npm run build` e `php artisan serve --host=127.0.0.1 --port=8010`.
 
 A chave e o SQLite locais são ignorados pelo Git. A porta 8010 evita a porta 8000 documentada para o ERP. O servidor não é iniciado automaticamente por este lote.

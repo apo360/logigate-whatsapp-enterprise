@@ -2,8 +2,21 @@
 
 namespace App\Providers;
 
+use App\Application\Organization\PermissionCatalog;
+use App\Domain\Identity\CentralIdentityProvider;
 use App\Domain\System\SystemStatus;
+use App\Infrastructure\Identity\HongaIdentityProvider;
+use App\Models\BusinessAccount;
+use App\Models\ChannelAccount;
+use App\Models\User;
+use App\Policies\BusinessAccountPolicy;
+use App\Policies\ChannelAccountPolicy;
+use App\Support\TenantContext;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,10 +24,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SystemStatus::class, fn (): SystemStatus => new SystemStatus(
-            name: (string) config('app.name'),
-            version: (string) config('platform.version'),
-            stage: (string) config('platform.stage'),
+            name: (string) config('app.name'), version: (string) config('platform.version'), stage: (string) config('platform.stage'),
         ));
+        $this->app->scoped(TenantContext::class);
+        $this->app->bind(CentralIdentityProvider::class, HongaIdentityProvider::class);
     }
 
     public function boot(): void
@@ -22,5 +35,12 @@ class AppServiceProvider extends ServiceProvider
         if (! config('platform.outbound_http_enabled', false)) {
             Http::preventStrayRequests();
         }
+        Gate::policy(BusinessAccount::class, BusinessAccountPolicy::class);
+        Gate::policy(ChannelAccount::class, ChannelAccountPolicy::class);
+        foreach (PermissionCatalog::ALL as $permission) {
+            Gate::define($permission, fn (User $user): bool => app(TenantContext::class)->permits($user, $permission));
+        }
+        RateLimiter::for('second-factor', fn (Request $request) => Limit::perMinute(5)->by('mfa:'.$request->user()?->getAuthIdentifier()));
+        RateLimiter::for('central-login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 }

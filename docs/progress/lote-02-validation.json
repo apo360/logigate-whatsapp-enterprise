@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-26",
+  "timezone": "Africa/Luanda",
+  "lot": "02",
+  "status": "local_implementation_validated",
+  "base_commit": "09c1c5326aa0ed817e5c62086d8fb406ee07f83d",
+  "branch": "codex/lote-02-identidade-canais",
+  "checks": {
+    "composer_validate_strict": "passed",
+    "composer_platform_requirements": "passed",
+    "composer_check": "passed",
+    "pint": "passed",
+    "phpstan_level": 6,
+    "phpstan_errors": 0,
+    "phpunit": {
+      "tests": 69,
+      "assertions": 605,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "test_database": "SQLite :memory: only",
+    "persistent_sqlite_unchanged_during_composer_check": true,
+    "migration_rollback_reapply": "passed in memory only",
+    "production_migration_guard": "passed; process refused before DB",
+    "blade_view_cache": "passed",
+    "npm_ci": "passed",
+    "vite_build": "passed",
+    "composer_advisories": 0,
+    "composer_abandoned": 0,
+    "npm_audit_vulnerabilities": 0
+  },
+  "versions": {
+    "laravel/framework": "v12.78.0",
+    "livewire/livewire": "v3.8.15",
+    "pragmarx/google2fa": "v9.0.0",
+    "spatie/laravel-permission": "6.25.0",
+    "larastan/larastan": "v3.16.0",
+    "phpstan/phpstan": "2.4.1",
+    "phpunit/phpunit": "11.5.58"
+  },
+  "local_database": {
+    "path": "database/development.sqlite",
+    "migration_runner": "tools/migrate-local.php",
+    "tables": [
+      "audit_events",
+      "business_accounts",
+      "cache",
+      "cache_locks",
+      "channel_accounts",
+      "channel_credentials",
+      "external_sessions",
+      "failed_jobs",
+      "identity_webhook_events",
+      "job_batches",
+      "jobs",
+      "memberships",
+      "migrations",
+      "model_has_permissions",
+      "model_has_roles",
+      "permissions",
+      "role_has_permissions",
+      "roles",
+      "tenants",
+      "users"
+    ],
+    "operational_row_counts": {
+      "users": 0,
+      "tenants": 0,
+      "memberships": 0,
+      "business_accounts": 0,
+      "channel_accounts": 0,
+      "channel_credentials": 0,
+      "external_sessions": 0,
+      "identity_webhook_events": 0
+    },
+    "mysql_proven": false
+  },
+  "central": {
+    "contracts_read": true,
+    "transport": "new adapter; Http::fake in tests",
+    "real_application_registered": false,
+    "real_login_executed": false,
+    "credentials_copied_from_erp": false,
+    "activation": "disabled by default; requires own credentials",
+    "organization_directory": "no generic contract confirmed; explicit verified local provisioning",
+    "entitlements": "not implemented; contract pending"
+  },
+  "preservation": {
+    "erp_commit": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+    "erp_tracked_files_changed": false,
+    "meta_changes": false,
+    "real_messages_sent": false,
+    "approved_audit_documents_unchanged": 25
+  },
+  "ci": {
+    "configured": true,
+    "executed_remotely": false,
+    "local_runtime": "PHP 8.5.10",
+    "php_matrix": [
+      "8.4",
+      "8.5"
+    ]
+  },
+  "lock_sha256": {
+    "composer.lock": "7088cdf525a0d8f03a9693f32c125ec2752214b7b8e2321c39adbaaca520210f",
+    "package-lock.json": "c43837d2e1f0c2d64cb103818b619ca404318d7e9c64a1d79601fa754e8175fa"
+  },
+  "next_lot_started": false
+}
