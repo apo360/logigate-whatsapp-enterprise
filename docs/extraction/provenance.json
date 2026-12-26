@@ -1,0 +1,145 @@
+{
+  "product": "logigate-whatsapp-enterprise",
+  "created_at": "2026-12-26",
+  "source_erp": {
+    "repository": "https://github.com/apo360/logigate.git",
+    "commit": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+    "role": "Referencia de auditoria; nenhum codigo funcional extraido no LOTE 01"
+  },
+  "bootstrap": {
+    "package": "laravel/laravel",
+    "version": "v12.0.0",
+    "source": "Composer dist oficial",
+    "license": "MIT; preservar avisos das dependencias"
+  },
+  "copied_erp_files": [],
+  "copied_credentials": false,
+  "meta_changes": false,
+  "approved_audit_documents": [
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/baseline.json",
+      "destination": "docs/extraction/lote-00/baseline.json",
+      "sha256": "fc0848734e3e10511f61e55288cd78fa404d36263c9049f4d3e66e4ce3944116"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/inventario.json",
+      "destination": "docs/extraction/lote-00/inventario.json",
+      "sha256": "eb9d74cfc0c9ff880d236b7439c9b0d2f315e754f65b2d50faecd026282a01ff"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/rastreabilidade.md",
+      "destination": "docs/extraction/lote-00/rastreabilidade.md",
+      "sha256": "3583fba9fdbf128f6c5247e8eff5b3e207eff2d45ac600ec0b62b9760e423a09"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/README.md",
+      "destination": "docs/extraction/lote-00/README.md",
+      "sha256": "672089da576a58be12712af35a192c786cd452e6e9558151f1d44cf42aff1db5"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/RELATORIO-LOTE-00.md",
+      "destination": "docs/extraction/lote-00/RELATORIO-LOTE-00.md",
+      "sha256": "cd445ab0cdc38ed4bbf826e4ecfd3e7a57013053c46604413bf74e5704107ef9"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/testes-existentes.json",
+      "destination": "docs/extraction/lote-00/testes-existentes.json",
+      "sha256": "a41a6ae220b497e29d596466a0d041a1e232ffe9a46a2f5349cd88eb8c9addcb"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/verificacao.json",
+      "destination": "docs/extraction/lote-00/verificacao.json",
+      "sha256": "4ae6365c21347dd6b8c8dd812277defa598be14afcb9e89f1925ee972128e376"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-001-visao.md",
+      "destination": "docs/extraction/lote-00/WAE-001-visao.md",
+      "sha256": "043786db9ff10a6ab9ffb0d1528899251a6756e7f7a0c1d45836dbc5d063ce4c"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-002-auditoria.md",
+      "destination": "docs/extraction/lote-00/WAE-002-auditoria.md",
+      "sha256": "20f55fdeb0ca22278847703eaea0796613e2009d73e06e977e6cc2bdb478d24d"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-003-inventario.md",
+      "destination": "docs/extraction/lote-00/WAE-003-inventario.md",
+      "sha256": "0228cf0218a304d79794c706891efce2f6951a81f6cf54f87392e29de57ac959"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-004-dependencias.md",
+      "destination": "docs/extraction/lote-00/WAE-004-dependencias.md",
+      "sha256": "32405b7cb83cd090165655f58ef094990bd4d9d03c41dd67100dacca63fc8f5a"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-005-requisitos.md",
+      "destination": "docs/extraction/lote-00/WAE-005-requisitos.md",
+      "sha256": "82e6890343ad1b1538b60f0e701c3f48165651137848b79aae00ee3df0dbb102"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-006-arquitectura.md",
+      "destination": "docs/extraction/lote-00/WAE-006-arquitectura.md",
+      "sha256": "cf41af63b7f7dc0e2af3db724f45f1f60b0146f140e60023eebd5e0a4b82510a"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-007-dados.md",
+      "destination": "docs/extraction/lote-00/WAE-007-dados.md",
+      "sha256": "6f638812fbda97ab26460e6ccf6a470f6aba90a93dc8af7d2a81b851ee88556a"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-008-contratos.md",
+      "destination": "docs/extraction/lote-00/WAE-008-contratos.md",
+      "sha256": "3d3dae39b0b9c3fb80a1a083351f48cd61b6213a0cb54651d25a52ccc048d65f"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-009-migracao.md",
+      "destination": "docs/extraction/lote-00/WAE-009-migracao.md",
+      "sha256": "cfb16eeb31084edaa2019202be97dc4df9d39fd272bd3a5f63828591ff552b7e"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-010-seguranca.md",
+      "destination": "docs/extraction/lote-00/WAE-010-seguranca.md",
+      "sha256": "458f5aa26fe45825b1ea5cc0738c4b0af1cd1c587ec57b7a515d162b34b4c0f9"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-011-meta.md",
+      "destination": "docs/extraction/lote-00/WAE-011-meta.md",
+      "sha256": "6d4208f5f3fd23f535cfa9805de8caa8965053af02c04befded2d83a95d15a17"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-012-ameacas.md",
+      "destination": "docs/extraction/lote-00/WAE-012-ameacas.md",
+      "sha256": "2c3874532f22778b42d3e5d1103d85475a52d582374d13aa34cbc2a668b1108a"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-013-testes.md",
+      "destination": "docs/extraction/lote-00/WAE-013-testes.md",
+      "sha256": "dcd51b9851ec69be810812ac94472c88a50302d941e6e5072cb7150c45f6ac20"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-014-backlog.md",
+      "destination": "docs/extraction/lote-00/WAE-014-backlog.md",
+      "sha256": "2a7a1be363fec682344a10dc4ea9fa1c9a80c41fdb847df53aa1b6dcda161f01"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-015-design.md",
+      "destination": "docs/extraction/lote-00/WAE-015-design.md",
+      "sha256": "66e6fa2dd4a6dfd2881e0ac560708894f3f5cd3d08d69f7096eedfd64b33140a"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-016-operacao.md",
+      "destination": "docs/extraction/lote-00/WAE-016-operacao.md",
+      "sha256": "ce58e189490ab1c7128e76d129de5b6d1b678464b4aafaa4c726018355d9e334"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-017-continuidade.md",
+      "destination": "docs/extraction/lote-00/WAE-017-continuidade.md",
+      "sha256": "b8c0f0f1cadf606fd7dba5a9c7fc4cd808ccfd2a37343df8ab21edfa9f6ee133"
+    },
+    {
+      "source": "docs/whatsapp-enterprise/lote-00/WAE-018-decisoes.md",
+      "destination": "docs/extraction/lote-00/WAE-018-decisoes.md",
+      "sha256": "d812dd0cee14c52def9311e1b1ec4ccc8779d9bc38476ee122ed968b01091f1c"
+    }
+  ]
+}

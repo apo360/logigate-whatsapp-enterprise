@@ -1,0 +1,46 @@
+name: Qualidade
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    env:
+      APP_ENV: testing
+      OUTBOUND_HTTP_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, pdo_sqlite, pdo_mysql, dom, fileinfo, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: composer validate --strict
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer check-platform-reqs
+      - run: composer audit --locked
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run build
+      - run: composer lint
+      - run: composer analyse
+      - run: php vendor/bin/phpunit --log-junit storage/logs/lote-01-junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testes-php-${{ matrix.php }}
+          path: storage/logs/lote-01-junit.xml
+          if-no-files-found: ignore

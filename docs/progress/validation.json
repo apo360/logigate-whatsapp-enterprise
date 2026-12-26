@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-26",
+  "timezone": "Africa/Luanda",
+  "status": "passed",
+  "project": "C:\\Users\\USER\\Projetos\\logigate-whatsapp-enterprise",
+  "git_branch": "codex/foundation-lote-01",
+  "versions": {
+    "laravel/framework": "v12.78.0",
+    "livewire/livewire": "v3.8.15",
+    "spatie/laravel-permission": "6.25.0",
+    "larastan/larastan": "v3.16.0",
+    "laravel/pint": "v1.33.0",
+    "phpstan/phpstan": "2.4.1",
+    "phpunit/phpunit": "11.5.58",
+    "vite": "8.4.6",
+    "laravel-vite-plugin": "3.2.2",
+    "tailwindcss": "3.4.19"
+  },
+  "runtime": {
+    "php": "8.5.10",
+    "node": "24.21.0",
+    "composer": "2.10.3",
+    "composer_resolution_platform": "8.4.1"
+  },
+  "checks": {
+    "composer_validate_strict": "passed",
+    "composer_check_platform_reqs": "passed",
+    "pint": "passed",
+    "larastan_phpstan_level": 6,
+    "larastan_phpstan_errors": 0,
+    "composer_check": "passed",
+    "phpunit": {
+      "tests": 14,
+      "assertions": 80,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "inherited_unsafe_environment_overridden": "passed; simulated MySQL on unused loopback port, environment production and outbound enabled were overridden by the harness",
+    "framework_migrations": "passed exclusively on SQLite :memory:",
+    "npm_ci": "passed",
+    "vite_build_after_npm_ci": "passed",
+    "composer_audit_advisories": 0,
+    "composer_audit_abandoned": 0,
+    "npm_audit_vulnerabilities": 0,
+    "approved_audit_git_blob_integrity": "passed; original bytes preserved without line-ending normalization"
+  },
+  "ci": {
+    "configured": true,
+    "executed_remotely": false,
+    "php_matrix": [
+      "8.4",
+      "8.5"
+    ],
+    "local_php_8_4_executed": false
+  },
+  "persistent_database": {
+    "type": "SQLite",
+    "path": "database/development.sqlite",
+    "bytes": 0,
+    "migrations_applied": false,
+    "mysql_provisioned": false
+  },
+  "erp": {
+    "reference_commit": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+    "functional_files_changed": false,
+    "credentials_copied": false,
+    "meta_changes": false,
+    "real_messages_sent": false
+  },
+  "audit_baseline_documents": 25,
+  "lock_sha256": {
+    "composer.lock": "4011f2f9df8185fb404b4d8d35288123955493fe3ab972361da3bf5c12271ba4",
+    "package-lock.json": "78953c06a39d84269d921e5561362397949adf5368c041149589a4c218dd9f22"
+  },
+  "limitations": [
+    "CI Linux/PHP 8.4 configured but not executed remotely",
+    "SQLite tests do not certify MySQL concurrency",
+    "No business identity, tenant, channel or messaging functionality in LOTE 01",
+    "Laravel 12 security support scheduled to end on 2027-02-24; upgrade gate before launch"
+  ]
+}

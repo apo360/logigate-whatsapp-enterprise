@@ -1,0 +1,34 @@
+{
+  "data": "2026-12-26",
+  "timezone": "Africa/Luanda",
+  "commit": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+  "branch": null,
+  "head_destacado": true,
+  "working_tree_inicial": "limpa",
+  "directorio": "C:\\Users\\USER\\.codex\\worktrees\\e14c\\logigate",
+  "remoto": "https://github.com/apo360/logigate.git",
+  "vendor_presente": false,
+  "node_modules_presente": false,
+  "env_presente": false,
+  "config_cache_presente": false,
+  "base_testes_isolada_confirmada": false,
+  "phpunit_executado": false,
+  "contagens_estaticas_suites_focadas": {
+    "tests/Feature/Portal/CustomerPortalDeliveryTest.php": 35,
+    "tests/Feature/Portal/ClientePortalSecurityTest.php": 13,
+    "tests/Feature/WhatsAppWebhookTest.php": 14,
+    "tests/Feature/WhatsAppReviewTest.php": 18
+  },
+  "historico_80_450": {
+    "data": "2026-12-12",
+    "fonte": "docs/portal-credentials-delivery.md",
+    "reproduzido_nesta_auditoria": false
+  },
+  "historico_aprovacao_80_por_ficheiro": {
+    "data": "2026-12-23",
+    "fonte": "docs/resultados-testes-massa-2026-12-23.md",
+    "artefactos_originais_disponiveis_nesta_worktree": false
+  },
+  "operacoes_meta_reais": false,
+  "migrations_executadas": false
+}

@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore
+
+# Preservar os bytes e os hashes do pacote de auditoria aprovado.
+docs/extraction/lote-00/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

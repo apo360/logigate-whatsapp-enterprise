@@ -1,0 +1,24 @@
+{
+  "data": "2026-12-26",
+  "tipo": "Verificação estática documental; não é execução de PHPUnit",
+  "resultado": "APROVADO",
+  "documentos_wae": 18,
+  "ficheiros_inventariados": 151,
+  "campos_por_linha": 15,
+  "categorias": {
+    "SHARED": 27,
+    "KEEP": 80,
+    "REFACTOR": 29,
+    "ADAPTER": 11,
+    "EXTRACT": 1,
+    "UNKNOWN": 3
+  },
+  "links_locais_verificados": 44,
+  "casos_obrigatorios": 18,
+  "metodos_test_descobertos": 128,
+  "metodos_focados": 80,
+  "ficheiros_originais_modificados": [],
+  "commit_preservado": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+  "credencial_literal_reproduzida": false,
+  "erros": []
+}

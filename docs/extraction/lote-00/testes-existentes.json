@@ -1,0 +1,770 @@
+[
+  {
+    "ficheiro": "tests/Feature/ActiveTenantContextTest.php",
+    "metodo": "test_post_switch_accepts_memberships_and_preserves_context_on_rejection",
+    "linha": 51,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/ActiveTenantContextTest.php",
+    "metodo": "test_customer_and_process_bindings_follow_active_company",
+    "linha": 64,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/ActiveTenantContextTest.php",
+    "metodo": "test_all_operational_bindings_deny_missing_and_invalid_context",
+    "linha": 114,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/ActiveTenantContextTest.php",
+    "metodo": "test_shared_customer_identity_does_not_expand_active_company_ids",
+    "linha": 130,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/ActiveTenantContextTest.php",
+    "metodo": "test_company_switch_requires_authentication_and_csrf",
+    "linha": 145,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_administrator_of_two_companies_cannot_manage_b_from_a",
+    "linha": 77,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_administrator_a_gestor_b_and_gestor_a_operador_b_switch_effective_authority",
+    "linha": 94,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_same_role_name_permissions_and_direct_grants_are_isolated",
+    "linha": 112,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_target_b_grants_survive_roles_and_permissions_sync_from_a",
+    "linha": 132,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_foreign_user_role_permission_ids_and_http_company_tampering_are_denied",
+    "linha": 149,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_company_role_crud_keeps_b_permission_set",
+    "linha": 166,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_new_and_existing_users_receive_only_company_a_grants",
+    "linha": 187,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_associating_existing_b_only_user_preserves_b_and_cannot_demote_a_admin_as_gestor",
+    "linha": 204,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_gestor_can_manage_target_who_is_admin_only_in_b",
+    "linha": 219,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_company_rbac_and_ownership_both_apply_to_real_process_http_and_policy",
+    "linha": 231,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_company_creation_assigns_creator_membership_and_admin_atomically",
+    "linha": 260,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_company_creation_failure_rolls_back_company_membership_and_role",
+    "linha": 273,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_public_fortify_registration_creates_only_initial_company_admin",
+    "linha": 294,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_no_active_company_and_legacy_global_grants_fail_closed",
+    "linha": 314,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/CompanyScopedRbacTest.php",
+    "metodo": "test_livewire_reloads_rbac_for_b_and_rejects_old_a_snapshot",
+    "linha": 333,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_renderiza_guarda_testa_activa_e_desactiva_integracao",
+    "linha": 70,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_rota_renderiza_com_layout_do_projecto",
+    "linha": 135,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_ui_indica_token_nao_configurado_e_nao_chama_client",
+    "linha": 143,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_teste_credenciais_sem_api_url_interna_nao_chama_client",
+    "linha": 160,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_activation_rejeita_nif_remoto_diferente",
+    "linha": 176,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_menu_condiciona_facturacao_hongayetu_pelo_estado_da_integracao",
+    "linha": 199,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_rotas_operacionais_bloqueiam_quando_integracao_inactiva",
+    "linha": 213,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_rotas_operacionais_permitidas_quando_integracao_activa",
+    "linha": 223,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_criar_cliente_com_integracao_inactiva_nao_chama_sincronizacao_hongayetu",
+    "linha": 236,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_criar_cliente_com_integracao_activa_sincroniza_e_grava_mapping",
+    "linha": 260,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_falha_na_sincronizacao_nao_apaga_cliente_local",
+    "linha": 305,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_customer_show_expõe_estado_para_botao_sincronizar_quando_sem_mapping",
+    "linha": 332,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_customer_show_expõe_estado_sincronizado_quando_mapping_existe",
+    "linha": 348,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_customer_show_sincroniza_cliente_manual_sem_mapping",
+    "linha": 368,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_listagem_mostra_apenas_facturas_da_empresa_actual",
+    "linha": 399,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_tela_emitir_ft_carrega_clientes_locais_e_preenche_cliente_sem_mapping",
+    "linha": 445,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_tela_emitir_ft_preenche_external_customer_id_quando_cliente_tem_mapping",
+    "linha": 459,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_produto_local_preenche_linha_e_artigo_externo_continua_obrigatorio",
+    "linha": 481,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_emitir_ft_exige_confirmacao_e_linha_com_artigo_externo",
+    "linha": 496,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_emitir_ft_manual_sem_mapping_usa_cliente_nome_nif_e_client_mockado",
+    "linha": 521,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Integracoes/FacturacaoHongayetuTest.php",
+    "metodo": "test_emitir_ft_manual_com_mapping_continua_a_usar_cliente_id_externo",
+    "linha": 575,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_portal_user_can_login_with_username_email_or_phone",
+    "linha": 23,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_inactive_portal_user_cannot_login",
+    "linha": 40,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_unauthenticated_portal_dashboard_redirects_to_login",
+    "linha": 52,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_portal_user_can_only_resolve_own_processo",
+    "linha": 58,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_portal_user_can_only_resolve_own_licenciamento",
+    "linha": 75,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_private_documents_are_denied_to_portal_users",
+    "linha": 92,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_empresa_context_remains_pinned_to_the_portal_credential",
+    "linha": 119,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_dashboard_counts_only_accessible_processes_and_shared_documents",
+    "linha": 144,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_search_and_state_filters_remain_scoped_to_customer_and_company",
+    "linha": 160,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_process_documents_require_sharing_and_matching_parent",
+    "linha": 183,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_shared_process_download_is_authorized_before_signing",
+    "linha": 205,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_pagination_preserves_search_and_state_filters",
+    "linha": 221,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/ClientePortalSecurityTest.php",
+    "metodo": "test_empty_dashboard_and_literal_search_characters",
+    "linha": 237,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_modal_polls_accepted_message_then_shows_confirmed_delivery_or_failure_with_same_wamid",
+    "linha": 84,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_public_portal_url_can_use_https_without_changing_local_admin_url",
+    "linha": 99,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_otp_verification_then_password_requires_same_session_and_consumes_both_once",
+    "linha": 115,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_wrong_codes_lock_after_five_attempts_without_changing_password",
+    "linha": 150,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_expired_otp_and_expired_password_grant_are_rejected",
+    "linha": 169,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_code_and_grant_are_bound_to_portal_company_and_reset_version",
+    "linha": 192,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_expired_accepted_otp_can_be_renewed_explicitly_without_reset_and_stale_jobs_skip",
+    "linha": 211,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_retry_of_definitive_failure_keeps_unexpired_code_without_exposing_it",
+    "linha": 240,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_otp_verification_route_is_rate_limited_and_does_not_flash_code",
+    "linha": 253,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_verification_cancels_pending_retry_without_revoking_password_setup",
+    "linha": 262,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_locked_code_can_be_reissued_without_password_reset_and_active_grant_blocks_resend",
+    "linha": 276,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_expired_setup_authorization_can_renew_cancelled_send_without_resetting_password",
+    "linha": 296,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_generation_queues_after_commit_without_password_or_link_in_job",
+    "linha": 316,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_message_contains_only_otp_in_body_and_copy_code_button",
+    "linha": 331,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_duplicate_jobs_and_retries_after_acceptance_do_not_send_again",
+    "linha": 349,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_rollback_does_not_queue_or_persist_credentials",
+    "linha": 361,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_reset_supersedes_old_link_and_queued_job",
+    "linha": 373,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_missing_number_preserves_operation_and_can_retry_without_reset",
+    "linha": 389,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_provider_failure_is_visible_and_manual_retry_keeps_credentials",
+    "linha": 407,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_ambiguous_result_is_not_automatically_or_manually_retried",
+    "linha": 428,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_missing_integration_is_a_delivery_failure_not_a_credential_failure",
+    "linha": 442,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_queue_failure_does_not_undo_completed_operation",
+    "linha": 454,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_link_sets_password_once_and_never_flashes_password_or_token",
+    "linha": 466,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_expired_and_wrong_links_cannot_set_password",
+    "linha": 487,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_password_validation_keeps_one_use_token_out_of_session",
+    "linha": 504,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_company_boundary_for_retry_and_link_tokens",
+    "linha": 515,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_reset_of_shared_importer_targets_only_dispatchers_company",
+    "linha": 526,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_email_and_copy_use_link_not_password",
+    "linha": 542,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_browser_cannot_replace_notification_identifier",
+    "linha": 553,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_existing_modal_generates_and_resets_with_communication_status",
+    "linha": 562,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_expired_failed_delivery_gets_new_link_without_resetting_password",
+    "linha": 575,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_transport_timeout_does_not_log_raw_exception_or_allow_duplicate",
+    "linha": 597,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_worker_interruption_is_marked_unknown_and_redelivery_skips_send",
+    "linha": 615,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_lost_permission_blocks_retry_without_changing_operation",
+    "linha": 627,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/Portal/CustomerPortalDeliveryTest.php",
+    "metodo": "test_link_uses_app_url_and_refuses_non_https_public_host",
+    "linha": 637,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/TenantIsolationTest.php",
+    "metodo": "test_tenant_cannot_access_another_tenant_customer",
+    "linha": 16,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/TenantIsolationTest.php",
+    "metodo": "test_tenant_cannot_finalize_another_tenant_process",
+    "linha": 41,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/TenantIsolationTest.php",
+    "metodo": "test_tenant_cannot_download_files_from_another_tenant_namespace",
+    "linha": 84,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_admin_creates_authentication_template_with_preset_body_and_copy_code_and_confirms_by_get",
+    "linha": 71,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_meta_rejection_reason_is_visible_without_enabling_send",
+    "linha": 92,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_non_admin_cannot_mount_or_call_backend",
+    "linha": 103,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_company_switch_rejects_old_component_and_never_uses_other_company_credentials",
+    "linha": 115,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_portal_model_requires_exact_language_approval_and_otp_body_and_button",
+    "linha": 129,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_pending_template_is_visible_and_cannot_be_validated_for_portal",
+    "linha": 138,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_legacy_link_template_cannot_be_selected_for_new_otp_flow",
+    "linha": 145,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_wrong_parameter_order_or_dynamic_button_is_rejected",
+    "linha": 155,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_channel_test_uses_approved_hello_world_once_and_separates_acceptance_from_delivery",
+    "linha": 167,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_channel_requires_user_confirmation_and_different_sender",
+    "linha": 180,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_unapproved_hello_world_does_not_send",
+    "linha": 191,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_meta_error_does_not_expose_raw_response_token_or_link",
+    "linha": 200,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_missing_connection_is_reported_without_other_company_fallback",
+    "linha": 208,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_demo_preparation_is_local_idempotent_and_does_not_generate_access_or_send",
+    "linha": 218,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_demo_preparation_renews_expired_demo_without_duplicates_and_preserves_revocations",
+    "linha": 237,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_demo_preparation_refuses_production",
+    "linha": 273,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_portal_message_refuses_http_link_before_any_api_call",
+    "linha": 282,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppReviewTest.php",
+    "metodo": "test_refreshing_only_token_preserves_company_phone_ids_and_clears_form_secret",
+    "linha": 295,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_get_returns_challenge_as_plain_text_with_real_dotted_query_keys",
+    "linha": 65,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_get_rejects_wrong_token_mode_and_unconfigured_token",
+    "linha": 72,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_post_rejects_invalid_missing_and_verify_token_signatures",
+    "linha": 80,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_signature_is_checked_against_exact_raw_bytes",
+    "linha": 91,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_repeated_event_is_idempotent_and_does_not_touch_credentials_or_queue",
+    "linha": 105,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_same_wamid_in_another_company_cannot_be_updated",
+    "linha": 126,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_unknown_and_ambiguous_phone_ids_do_not_guess_a_company",
+    "linha": 138,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_wamid_matching_is_case_sensitive_even_with_database_text_collation",
+    "linha": 148,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_out_of_order_events_do_not_regress_read_or_delivered_states",
+    "linha": 157,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_failed_delivery_stores_only_numeric_error_code_and_never_requeues",
+    "linha": 169,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_old_failed_event_does_not_override_newer_sent_event",
+    "linha": 189,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_status_preceding_recorded_wamid_can_be_reprocessed",
+    "linha": 197,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_disabled_connection_can_still_receive_receipts_for_previous_sends",
+    "linha": 208,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Feature/WhatsAppWebhookTest.php",
+    "metodo": "test_malformed_json_is_rejected_but_unknown_valid_events_are_acknowledged",
+    "linha": 216,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Unit/Integracoes/IntegracoesDomainTest.php",
+    "metodo": "test_provider_declares_its_integration_type",
+    "linha": 18,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Unit/Integracoes/IntegracoesDomainTest.php",
+    "metodo": "test_credentials_are_encrypted_and_masked",
+    "linha": 31,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Unit/Integracoes/IntegracoesDomainTest.php",
+    "metodo": "test_resolver_returns_active_integration",
+    "linha": 49,
+    "estado": "Existente; não executado em 26/12/2026"
+  },
+  {
+    "ficheiro": "tests/Unit/Integracoes/IntegracoesDomainTest.php",
+    "metodo": "test_resolver_throws_when_integration_is_missing",
+    "linha": 90,
+    "estado": "Existente; não executado em 26/12/2026"
+  }
+]
