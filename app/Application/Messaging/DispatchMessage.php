@@ -2,11 +2,13 @@
 
 namespace App\Application\Messaging;
 
+use App\Application\Erp\DeliverNotification;
 use App\Domain\Messaging\MessagingProvider;
 use App\Domain\Messaging\ProviderResult;
 use App\Models\ChannelAccount;
 use App\Models\ChannelConnection;
 use App\Models\ChannelCredential;
+use App\Models\ErpSubmission;
 use App\Models\MessageAttempt;
 use App\Models\MessageTemplate;
 use App\Models\OutboundMessage;
@@ -59,7 +61,8 @@ final class DispatchMessage
             }
             [$message,$attempt,$connection,$credential,$template] = $claimed;
             try {
-                $result = $this->provider->send($connection->phone_id, $connection->graph_version, $credential->access_token, $message->recipient, $template->name, $template->language, $message->parameters);
+                $submission = ErpSubmission::where('outbound_message_id', $message->id)->first();
+                $result = $submission ? app(DeliverNotification::class)->send($submission, $message, $attempt, $connection, $credential, $template) : $this->provider->send($connection->phone_id, $connection->graph_version, $credential->access_token, $message->recipient, $template->name, $template->language, $message->parameters);
             } catch (\Throwable) {
                 $result = new ProviderResult('unknown', errorCode: 'transport_uncertain');
             }

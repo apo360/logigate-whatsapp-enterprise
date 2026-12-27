@@ -17,6 +17,21 @@ final class MetaClient implements MessagingProvider, TemplateProvider
     {
         SimulationOnly::ensure();
         $components = $parameters === [] ? [] : [['type' => 'body', 'parameters' => array_map(fn (string $value): array => ['type' => 'text', 'text' => $value], $parameters)]];
+
+        return $this->sendComponents($phoneId, $version, $token, $recipient, $name, $language, $components);
+    }
+
+    public function sendAuthentication(string $phoneId, string $version, #[\SensitiveParameter] string $token, #[\SensitiveParameter] string $recipient, string $name, string $language, #[\SensitiveParameter] string $code): ProviderResult
+    {
+        SimulationOnly::ensure();
+        abort_unless(preg_match('/^[0-9]{8}$/D', $code), 422, 'invalid_otp_material');
+
+        return $this->sendComponents($phoneId, $version, $token, $recipient, $name, $language, [['type' => 'body', 'parameters' => [['type' => 'text', 'text' => $code]]], ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => [['type' => 'text', 'text' => $code]]]]);
+    }
+
+    /** @param list<array<string,mixed>> $components */
+    private function sendComponents(string $phoneId, string $version, #[\SensitiveParameter] string $token, #[\SensitiveParameter] string $recipient, string $name, string $language, #[\SensitiveParameter] array $components): ProviderResult
+    {
         try {
             $response = $this->request('post', $phoneId.'/messages', $version, $token, [
                 'messaging_product' => 'whatsapp', 'to' => $recipient, 'type' => 'template',

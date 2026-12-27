@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-27",
+  "timezone": "Africa/Luanda",
+  "lot": "04",
+  "version": "0.4.0",
+  "status": "local_simulation_validated_no_rollout",
+  "enterprise_base": "2f8c98dc686a1ee0c27d8074c906a16c85bef982",
+  "enterprise_branch": "codex/lote-04-integracao-erp",
+  "erp_original_base": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+  "erp_adapter_commit": "0f958ee6e6421f5c446e690d013d7b1ac6edda6f",
+  "erp_adapter_branch": "codex/lote-04-erp-adapter",
+  "erp_adapter_worktree": "C:\\Users\\USER\\Projetos\\logigate-erp-lote-04",
+  "checks": {
+    "composer_validate_strict": "passed",
+    "composer_check": "passed",
+    "pint_enterprise": "passed",
+    "phpstan_level": 6,
+    "phpstan_errors": 0,
+    "phpstan_app_files": 85,
+    "enterprise_phpunit": {
+      "tests": 159,
+      "assertions": 1369,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "new_enterprise_tests": 29,
+    "erp_pint": "passed",
+    "erp_php_syntax_files": 16,
+    "erp_phpunit": {
+      "tests": 97,
+      "assertions": 520,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "original_erp_regressions": 80,
+    "new_erp_adapter_tests": 17,
+    "test_databases": "testing SQLite :memory: only in both runtimes",
+    "persistent_sqlite_unchanged_during_enterprise_checks": true,
+    "composer_platform_requirements": "passed",
+    "npm_ci": "passed",
+    "vite_build": "passed",
+    "blade_cache": "passed and cleared",
+    "composer_advisories": 0,
+    "composer_abandoned": 0,
+    "npm_vulnerabilities": 0,
+    "openapi_json_local_refs": "valid",
+    "cli_processing_commands": "all four refused outside isolated testing"
+  },
+  "cross_process_scenarios": {
+    "scenarios": [
+      {
+        "scenario": "outage_same_key_early_receipt_rollback_old_callbacks",
+        "passed": true,
+        "meta_http": "intercepted once",
+        "persistent_otp": false
+      },
+      {
+        "scenario": "otp_consumed_in_erp_before_material_pull",
+        "passed": true,
+        "meta_http": "none"
+      },
+      {
+        "scenario": "provider_unknown_never_retried_or_fallen_back",
+        "passed": true,
+        "meta_http": "intercepted once"
+      }
+    ],
+    "actual_network_requests": 0,
+    "test_databases": "SQLite :memory: in each PHP process",
+    "processes_stopped": true
+  },
+  "versions": {
+    "enterprise": {
+      "laravel/framework": "v12.78.0",
+      "livewire/livewire": "v3.8.15",
+      "phpunit/phpunit": "11.5.58",
+      "spatie/laravel-permission": "6.25.0"
+    },
+    "erp_test_dependencies": {
+      "laravel/framework": "v12.69.3",
+      "livewire/livewire": "v3.8.10",
+      "phpunit/phpunit": "11.5.57",
+      "spatie/laravel-permission": "6.25.0"
+    }
+  },
+  "local_enterprise_database": {
+    "tables": [
+      "audit_events",
+      "business_accounts",
+      "cache",
+      "cache_locks",
+      "channel_accounts",
+      "channel_connections",
+      "channel_credentials",
+      "erp_credentials",
+      "erp_integrations",
+      "erp_status_events",
+      "erp_submissions",
+      "external_sessions",
+      "failed_jobs",
+      "identity_webhook_events",
+      "job_batches",
+      "jobs",
+      "memberships",
+      "message_attempts",
+      "message_outbox",
+      "message_receipts",
+      "message_templates",
+      "meta_inbox_events",
+      "migrations",
+      "model_has_permissions",
+      "model_has_roles",
+      "outbound_messages",
+      "permissions",
+      "provider_applications",
+      "role_has_permissions",
+      "roles",
+      "template_operations",
+      "template_versions",
+      "tenants",
+      "users"
+    ],
+    "operational_row_counts": {
+      "audit_events": 0,
+      "business_accounts": 0,
+      "cache": 0,
+      "cache_locks": 0,
+      "channel_accounts": 0,
+      "channel_connections": 0,
+      "channel_credentials": 0,
+      "erp_credentials": 0,
+      "erp_integrations": 0,
+      "erp_status_events": 0,
+      "erp_submissions": 0,
+      "external_sessions": 0,
+      "failed_jobs": 0,
+      "identity_webhook_events": 0,
+      "job_batches": 0,
+      "jobs": 0,
+      "memberships": 0,
+      "message_attempts": 0,
+      "message_outbox": 0,
+      "message_receipts": 0,
+      "message_templates": 0,
+      "meta_inbox_events": 0,
+      "model_has_permissions": 0,
+      "model_has_roles": 0,
+      "outbound_messages": 0,
+      "permissions": 0,
+      "provider_applications": 0,
+      "role_has_permissions": 0,
+      "roles": 0,
+      "template_operations": 0,
+      "template_versions": 0,
+      "tenants": 0,
+      "users": 0
+    },
+    "sha256": "419c778aebd4139a298ab5d53e9f0b2ac193b2b65e88509d04f90cc72fc7999d",
+    "migration_runner": "tools/migrate-local.php"
+  },
+  "erp_test_fixture": {
+    "credentials": "ephemeral key; legacy literal test config sanitised; no production env read",
+    "dependencies": "local ERP vendor in read-only mode; App/Tests/Factories mapped to isolated worktree",
+    "excluded_mysql_migrations": [
+      "2024_11_20_123009_create_agrupar_mercadorias_procedure.php",
+      "2025_01_10_062547_create_mercadoria_fk_update.php",
+      "2026_03_13_120000_repair_subscription_onboarding_schema_drift.php",
+      "2026_06_26_000001_make_fk_importacao_nullable_on_mercadorias_table.php"
+    ],
+    "sqlite_equivalents": [
+      "subscription repair columns/status implemented in fixture",
+      "fictional clients module seeded"
+    ],
+    "mysql_certified": false
+  },
+  "preservation": {
+    "original_erp_functional_diff": false,
+    "original_erp_staged_diff": false,
+    "approved_source_document_hashes": 25,
+    "approved_destination_document_hashes": 25,
+    "legacy_otp_meta_files_unchanged": [
+      "PortalAccessOtpService",
+      "PortalWhatsAppService",
+      "HandleWhatsAppWebhookAction",
+      "WhatsAppWebhookController"
+    ],
+    "original_env_changed": false,
+    "erp_persistent_database_used": false,
+    "meta_actual_requests": 0,
+    "meta_actual_sends": 0,
+    "meta_configuration_changes": 0,
+    "central_configuration_changes": 0,
+    "credentials_reused_from_erp": false,
+    "operational_workers_started": false,
+    "push_executed": false,
+    "lot_05_started": false
+  },
+  "patch": {
+    "path": "integrations/aduaneiro/lote-04/erp-adapter.patch",
+    "sha256": "7f209a808b6b6f9388074a92b1cf90e17d75956985344c8cac5e7f5805649347",
+    "included_files": 19,
+    "application_check": "passed against virtual index of ERP base; no worktree applied",
+    "sensitive_config_diff_excluded": [
+      "phpunit.xml"
+    ],
+    "applied_to_original_erp": false
+  },
+  "limitations": [
+    "No real transport can be enabled by configuration; isolated simulation guards retained",
+    "No production rollout, own credentials/apps, Meta changes or live messages",
+    "Only local PHP 8.5 execution; remote CI not run",
+    "MySQL, real concurrency and complete production migration suite not certified",
+    "Legacy pending inventory/backfill, retention, DNS/SSRF homologation, monitoring, restore and failed/unknown recovery remain activation gates",
+    "Developer Center and public registration of clients not implemented",
+    "LOTE 05 not started"
+  ]
+}

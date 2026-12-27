@@ -1,0 +1,1192 @@
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..065958b
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,9 @@
++# Adapter WhatsApp Enterprise — LOTE 04
++
++Esta é uma worktree isolada da base de ERP de464c6e01de943c34f5cfa8cf154457840d5a62. A worktree original e a integração Meta actual não podem ser alteradas por esta entrega. Comunicar/documentar em português de Angola. Não iniciar LOTE 05, rollout, serviços reais ou push sem autorização.
++
++Não ler/reutilizar .env, credenciais ou APP_KEY do ERP de origem. Integração desactivada por omissão; EnterpriseSimulation exige testing e a única ligação testing SQLite :memory:, sem URL herdado. Nunca relaxar essa guarda. Jobs/outboxes/ledger nunca contêm código, senha ou resposta de material.
++
++Testar apenas com tests/Enterprise/phpunit.xml. O bootstrap gera chave efémera, redirecciona App/Tests para esta worktree, usa dependências locais apenas em leitura e retira ligações persistentes antes dos providers. phpunit.xml antigo foi sanitizado; nunca exportar o seu diff com credenciais removidas. Consultar docs/enterprise-whatsapp-lote-04.md.
++
++Owner/epoch pertencem à tentativa e não mudam com flags. Não fazer fallback após handoff ou POST incerto. OTP continua gerado, validado e consumido pelos serviços legados. Conservar bindings e chaves históricas para callbacks. Não alterar PortalWhatsAppService, PortalAccessOtpService ou o receptor Meta existente neste lote.
+diff --git a/app/Application/Customer/Services/EnterprisePortalBridge.php b/app/Application/Customer/Services/EnterprisePortalBridge.php
+new file mode 100644
+index 0000000..8595140
+--- /dev/null
++++ b/app/Application/Customer/Services/EnterprisePortalBridge.php
+@@ -0,0 +1,98 @@
++<?php
++
++namespace App\Application\Customer\Services;
++
++use App\Models\ClientePortal;
++use App\Models\EnterpriseTransportOwnership;
++use App\Models\PortalAccessNotification;
++use App\Support\EnterpriseBindings;
++use App\Support\EnterpriseSimulation;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Http;
++use Illuminate\Support\Str;
++
++class EnterprisePortalBridge
++{
++    public function pin(PortalAccessNotification $row): EnterpriseTransportOwnership
++    {
++        $binding = config('enterprise-whatsapp.companies.'.$row->empresa_id, []);
++        $enterprise = config('enterprise-whatsapp.enabled') && ($binding['enabled'] ?? false);
++
++        return EnterpriseTransportOwnership::firstOrCreate(['notification_id' => $row->id, 'attempt' => $row->attempt], ['id' => (string) Str::uuid(), 'empresa_id' => $row->empresa_id, 'owner' => $enterprise ? 'enterprise' : 'legacy', 'epoch' => $enterprise ? ($binding['epoch'] ?? 1) : 0, 'integration_id' => $enterprise ? ($binding['integration_id'] ?? null) : null, 'base_url' => $enterprise ? ($binding['base_url'] ?? null) : null, 'key_version' => $enterprise ? ($binding['key_version'] ?? null) : null, 'material_reference' => (string) Str::uuid(), 'otp_generation' => $row->otp_generation, 'purpose' => $row->auth_method === 'otp' ? 'authentication' : 'utility', 'state' => 'pending']);
++    }
++
++    // Old jobs without a ledger remain legacy even after the flag changes.
++    public function dispatch(string $notificationId, int $attempt): bool
++    {
++        $ownership = EnterpriseTransportOwnership::where('notification_id', $notificationId)->where('attempt', $attempt)->first();
++        if (! $ownership || $ownership->owner !== 'enterprise') {
++            return false;
++        }
++        EnterpriseSimulation::ensure();
++        $claimed = DB::transaction(function () use ($ownership): ?EnterpriseTransportOwnership {
++            $candidate = PortalAccessNotification::find($ownership->notification_id);
++            if (! $candidate) {
++                return null;
++            }
++            ClientePortal::whereKey($candidate->cliente_portal_id)->lockForUpdate()->first();
++            $row = PortalAccessNotification::whereKey($candidate->id)->lockForUpdate()->firstOrFail();
++            $o = EnterpriseTransportOwnership::whereKey($ownership->id)->lockForUpdate()->firstOrFail();
++            if (! in_array($o->state, ['pending', 'handoff_uncertain'], true) && ! ($o->state === 'submitting' && $o->submission_started_at?->lt(now()->subMinutes(2)))) {
++                return null;
++            }
++            if ($row->attempt !== $o->attempt || $row->status === 'superseded' || $row->consumed_at || $row->otp_verified_at || ! $row->expires_at->isFuture() || $row->otp_generation !== $o->otp_generation) {
++                $o->update(['state' => 'cancelled']);
++
++                return null;
++            }
++            $o->update(['state' => 'submitting', 'submission_started_at' => now()]);
++            $row->update(['status' => 'sending', 'attempted_at' => now()]);
++
++            return $o;
++        });
++        if (! $claimed) {
++            return true;
++        }
++        $row = PortalAccessNotification::findOrFail($claimed->notification_id);
++        $binding = EnterpriseBindings::find($claimed->integration_id);
++        $key = $binding['keys'][$claimed->key_version] ?? [];
++        try {
++            abort_unless(is_string($key['api_token'] ?? null), 503, 'exclusive_credentials_missing');
++            $payload = ['notification_id' => $row->id, 'attempt' => $claimed->attempt, 'epoch' => $claimed->epoch, 'purpose' => $claimed->purpose, 'material_reference' => $claimed->material_reference, 'expires_at' => $row->expires_at->utc()->toIso8601String()];
++            $response = Http::withToken($key['api_token'])->withHeaders(['Idempotency-Key' => $claimed->id])->acceptJson()->connectTimeout(3)->timeout(10)->withoutRedirecting()->post(EnterpriseSimulation::endpoint($claimed->base_url, '/api/erp/v1/notifications'), $payload);
++            if ($response->successful() && is_array($response->json())) {
++                app(EnterpriseStatusProjection::class)->apply($response->json());
++            } else {
++                $this->uncertain($claimed);
++            }
++        } catch (\Throwable) {
++            $this->uncertain($claimed);
++        }
++
++        return true;
++    }
++
++    public function interrupted(string $id, int $attempt): bool
++    {
++        $o = EnterpriseTransportOwnership::where('notification_id', $id)->where('attempt', $attempt)->first();
++        if (! $o || $o->owner !== 'enterprise') {
++            return false;
++        }$this->uncertain($o);
++
++        return true;
++    }
++
++    private function uncertain(EnterpriseTransportOwnership $o): void
++    {
++        DB::transaction(function () use ($o): void {
++            $candidate = PortalAccessNotification::findOrFail($o->notification_id);
++            ClientePortal::whereKey($candidate->cliente_portal_id)->lockForUpdate()->first();
++            PortalAccessNotification::whereKey($candidate->id)->lockForUpdate()->first();
++            $o = EnterpriseTransportOwnership::whereKey($o->id)->lockForUpdate()->firstOrFail();
++            if ($o->state !== 'submitting') {
++                return;
++            }$o->update(['state' => 'handoff_uncertain']);
++            PortalAccessNotification::whereKey($o->notification_id)->where('attempt', $o->attempt)->where('status', 'sending')->update(['status' => 'unknown', 'failure_code' => 'enterprise_unconfirmed']);
++        });
++    }
++}
+diff --git a/app/Application/Customer/Services/EnterpriseStatusProjection.php b/app/Application/Customer/Services/EnterpriseStatusProjection.php
+new file mode 100644
+index 0000000..d312b0a
+--- /dev/null
++++ b/app/Application/Customer/Services/EnterpriseStatusProjection.php
+@@ -0,0 +1,39 @@
++<?php
++
++namespace App\Application\Customer\Services;
++
++use App\Models\ClientePortal;
++use App\Models\EnterpriseTransportOwnership;
++use App\Models\PortalAccessNotification;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Validator;
++
++final class EnterpriseStatusProjection
++{
++    public function apply(array $data): void
++    {
++        $d = Validator::make($data, ['schema_version' => ['required', 'in:1'], 'integration_id' => ['required', 'ulid'], 'notification_id' => ['required', 'uuid'], 'attempt' => ['required', 'integer', 'min:1'], 'epoch' => ['required', 'integer', 'min:1'], 'message_id' => ['required', 'ulid'], 'status_version' => ['required', 'integer', 'min:1'], 'state' => ['required', 'in:queued,submitting,accepted,rejected,unknown'], 'delivery_state' => ['nullable', 'in:sent,delivered,read,failed'], 'provider_message_id' => ['nullable', 'string', 'max:512'], 'failure_code' => ['nullable', 'string', 'max:64']])->validate();
++        DB::transaction(function () use ($d): void {
++            $candidate = PortalAccessNotification::findOrFail($d['notification_id']);
++            ClientePortal::whereKey($candidate->cliente_portal_id)->lockForUpdate()->first();
++            $row = PortalAccessNotification::whereKey($candidate->id)->lockForUpdate()->firstOrFail();
++            $o = EnterpriseTransportOwnership::where('notification_id', $d['notification_id'])->where('attempt', $d['attempt'])->lockForUpdate()->firstOrFail();
++            abort_unless($o->owner === 'enterprise' && $o->epoch === (int) $d['epoch'] && $o->integration_id === $d['integration_id'] && (! $o->enterprise_message_id || $o->enterprise_message_id === $d['message_id']), 409, 'correlation_conflict');
++            $hash = hash('sha256', json_encode([(int) $d['status_version'], $d['state'], $d['delivery_state'] ?? null, $d['provider_message_id'] ?? null, $d['failure_code'] ?? null], JSON_THROW_ON_ERROR));
++            if ((int) $d['status_version'] < $o->status_version) {
++                return;
++            }if ((int) $d['status_version'] === $o->status_version) {
++                abort_unless($o->status_hash === null || hash_equals($o->status_hash, $hash), 409, 'status_version_conflict');
++
++                return;
++            }
++            $o->update(['enterprise_message_id' => $d['message_id'], 'status_version' => (int) $d['status_version'], 'status_hash' => $hash, 'state' => $d['state']]);
++            if ($row->attempt !== $o->attempt || $row->status === 'superseded' || $row->consumed_at) {
++                return;
++            }
++            $row->update(['status' => match ($d['state']) {
++                'submitting' => 'sending','rejected' => 'failed',default => $d['state']
++            }, 'provider_message_id' => $d['provider_message_id'] ?? null, 'whatsapp_delivery_status' => $d['delivery_state'] ?? null, 'failure_code' => $d['failure_code'] ?? null, ...($d['state'] === 'accepted' ? ['accepted_at' => now()] : [])]);
++        });
++    }
++}
+diff --git a/app/Application/Customer/Services/PortalAccessNotificationService.php b/app/Application/Customer/Services/PortalAccessNotificationService.php
+index d7dfe25..15370e2 100644
+--- a/app/Application/Customer/Services/PortalAccessNotificationService.php
++++ b/app/Application/Customer/Services/PortalAccessNotificationService.php
+@@ -4,6 +4,7 @@
+ 
+ use App\Jobs\SendPortalAccessWhatsApp;
+ use App\Models\ClientePortal;
++use App\Models\EnterpriseTransportOwnership;
+ use App\Models\PortalAccessNotification;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Str;
+@@ -25,6 +26,7 @@ public function record(ClientePortal $portal, string $operation): PortalAccessNo
+         $notification->token_hash = hash('sha256', $this->links->token($notification));
+         $notification->status = $notification->recipient ? 'queued' : 'missing_number';
+         $notification->save();
++        app(EnterprisePortalBridge::class)->pin($notification);
+         $id = $notification->id;
+         if ($notification->status === 'queued') {
+             DB::afterCommit(fn () => $this->enqueue($id, 1));
+@@ -44,6 +46,10 @@ public function retry(PortalAccessNotification $notification): PortalAccessNotif
+             if (! $portal || $row->consumed_at || ($row->otp_verified_at && ! $grantExpired) || $row->status === 'superseded') {
+                 throw new \RuntimeException('Este link já não está disponível.');
+             }
++            $ownership = EnterpriseTransportOwnership::where('notification_id', $row->id)->where('attempt', $row->attempt)->first();
++            if ($ownership?->owner === 'enterprise' && in_array($ownership->state, ['submitting', 'handoff_uncertain', 'queued', 'accepted', 'unknown'], true)) {
++                return $row;
++            }
+             $renewOtp = $row->auth_method === 'otp' && ($grantExpired || ! $row->expires_at->isFuture() || $row->otp_failures >= PortalAccessOtpService::MAX_FAILURES);
+             if (in_array($row->status, ['queued', 'sending', 'unknown'], true)
+                 || ($row->status === 'accepted' && ! $renewOtp && $row->whatsapp_delivery_status !== 'failed')) {
+@@ -65,6 +71,7 @@ public function retry(PortalAccessNotification $notification): PortalAccessNotif
+             $row->whatsapp_status_timestamp = null;
+             $row->whatsapp_failure_code = null;
+             $row->save();
++            app(EnterprisePortalBridge::class)->pin($row);
+             if ($row->status === 'queued') {
+                 DB::afterCommit(fn () => $this->enqueue($row->id, $row->attempt));
+             }
+diff --git a/app/Http/Controllers/EnterprisePortalController.php b/app/Http/Controllers/EnterprisePortalController.php
+new file mode 100644
+index 0000000..de38340
+--- /dev/null
++++ b/app/Http/Controllers/EnterprisePortalController.php
+@@ -0,0 +1,100 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Application\Customer\Services\EnterpriseStatusProjection;
++use App\Application\Customer\Services\PortalAccessLinkService;
++use App\Application\Customer\Services\PortalAccessOtpService;
++use App\Models\ClientePortal;
++use App\Models\EnterpriseTransportOwnership;
++use App\Models\PortalAccessNotification;
++use App\Support\EnterpriseBindings;
++use App\Support\EnterpriseSimulation;
++use Illuminate\Database\QueryException;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Validator;
++
++class EnterprisePortalController
++{
++    private function verify(Request $r, string $purpose): array
++    {
++        EnterpriseSimulation::ensure();
++        $raw = $r->getContent();
++        abort_if(strlen($raw) > 16384, 413);
++        $integration = $r->header('X-WAE-Integration');
++        $version = $r->header('X-WAE-Key-Version');
++        $event = $r->header('X-WAE-Event-Id');
++        $time = $r->header('X-WAE-Timestamp');
++        abort_unless(is_string($integration) && is_string($version) && ctype_digit($version) && is_string($event) && Validator::make(['id' => $event], ['id' => 'uuid'])->passes() && is_string($time) && ctype_digit($time) && abs(time() - (int) $time) <= (int) config('enterprise-whatsapp.signature_window', 300), 401, 'invalid_signature');
++        $binding = EnterpriseBindings::find($integration);
++        $key = $binding['keys'][(int) $version] ?? [];
++        $secret = $key['shared_secret'] ?? null;
++        abort_unless(is_string($secret) && strlen($secret) >= 32 && hash_equals('sha256='.hash_hmac('sha256', $purpose.'.'.$time.'.'.$event.'.'.$raw, $secret), $r->header('X-WAE-Signature', '')), 401, 'invalid_signature');
++        if ($purpose === 'material') {
++            abort_unless($key['allow_material'] ?? false, 403, 'material_key_revoked');
++        }
++        try {
++            $data = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
++        } catch (\JsonException) {
++            abort(422, 'invalid_json');
++        }abort_unless(is_array($data), 422);
++
++        return [$data, $event, hash('sha256', $raw), $integration, (int) $version];
++    }
++
++    public function material(Request $r)
++    {
++        [$d,$nonce,$hash,$integration,$keyVersion] = $this->verify($r, 'material');
++        abort_unless(($d['integration_id'] ?? null) === $integration, 409, 'integration_mismatch');
++        abort_if(array_diff(array_keys($d), ['integration_id', 'notification_id', 'attempt', 'epoch', 'material_reference', 'message_id', 'purpose', 'expires_at']) !== [], 422, 'unknown_material_fields');
++        Validator::make($d, ['notification_id' => 'required|uuid', 'attempt' => 'required|integer|min:1', 'epoch' => 'required|integer|min:1', 'material_reference' => 'required|uuid', 'message_id' => 'required|ulid', 'purpose' => 'required|in:authentication,utility', 'expires_at' => 'required|date'])->validate();
++        $result = DB::transaction(function () use ($d, $nonce, $hash, $integration, $keyVersion): array {
++            $candidate = PortalAccessNotification::findOrFail($d['notification_id']);
++            ClientePortal::whereKey($candidate->cliente_portal_id)->lockForUpdate()->first();
++            $row = PortalAccessNotification::whereKey($candidate->id)->lockForUpdate()->firstOrFail();
++            $o = EnterpriseTransportOwnership::where('notification_id', $row->id)->where('attempt', $d['attempt'])->lockForUpdate()->firstOrFail();
++            abort_unless($o->owner === 'enterprise' && $o->integration_id === $integration && $o->key_version === $keyVersion && $o->epoch === (int) $d['epoch'] && $o->material_reference === $d['material_reference'] && $o->purpose === $d['purpose'] && (! $o->enterprise_message_id || $o->enterprise_message_id === $d['message_id']), 409, 'material_binding_mismatch');
++            abort_unless($row->attempt === $o->attempt && $row->otp_generation === $o->otp_generation && ! $row->consumed_at && ! $row->otp_verified_at && ! in_array($row->status, ['superseded', 'cancelled'], true) && $row->expires_at->isFuture() && $row->otp_failures < PortalAccessOtpService::MAX_FAILURES && app(PortalAccessLinkService::class)->portal($row), 410, 'material_expired');
++            abort_if($o->material_claimed_at !== null, 409, 'material_already_released');
++            abort_if(DB::table('enterprise_material_nonces')->where('nonce', $nonce)->exists(), 409, 'nonce_replayed');
++            DB::table('enterprise_material_nonces')->insert(['nonce' => $nonce, 'body_hash' => $hash, 'created_at' => now(), 'updated_at' => now()]);
++            $o->update(['enterprise_message_id' => $d['message_id'], 'material_claimed_at' => now()]);
++            $result = ['integration_id' => $integration, 'notification_id' => $row->id, 'attempt' => $o->attempt, 'epoch' => $o->epoch, 'material_reference' => $o->material_reference, 'message_id' => $d['message_id'], 'purpose' => $o->purpose, 'expires_at' => $row->expires_at->utc()->toIso8601String(), 'recipient' => (string) $row->recipient];
++            if ($o->purpose === 'authentication') {
++                $result['code'] = app(PortalAccessOtpService::class)->code($row);
++            } else {
++                $portal = app(PortalAccessLinkService::class)->portal($row);
++                $result['parameters'] = [(string) $portal->empresas?->Empresa, $portal->username, app(PortalAccessLinkService::class)->url($row)];
++            }
++
++            return $result;
++        });
++
++        return response()->json($result)->header('Cache-Control', 'no-store, private')->header('Pragma', 'no-cache');
++    }
++
++    public function status(Request $r)
++    {
++        [$d,$event,$hash,$integration] = $this->verify($r, 'status');
++        abort_unless(($d['event_id'] ?? null) === $event && ($d['integration_id'] ?? null) === $integration, 422, 'event_binding_mismatch');
++        try {
++            $result = DB::transaction(function () use ($d, $event, $hash): string {
++                $existing = DB::table('enterprise_status_inbox')->where('event_id', $event)->first();
++                if ($existing) {
++                    abort_unless(hash_equals($existing->body_hash, $hash), 409, 'event_conflict');
++
++                    return 'duplicate';
++                }
++                app(EnterpriseStatusProjection::class)->apply($d);
++                DB::table('enterprise_status_inbox')->insert(['event_id' => $event, 'body_hash' => $hash, 'outcome' => 'processed', 'created_at' => now(), 'updated_at' => now()]);
++
++                return 'processed';
++            });
++        } catch (QueryException) {
++            return response()->json(['error' => 'retry'],503)->header('Retry-After','10');
++        }
++
++        return response()->json(['status' => $result])->header('Cache-Control','no-store');
++    }
++}
+diff --git a/app/Jobs/SendPortalAccessWhatsApp.php b/app/Jobs/SendPortalAccessWhatsApp.php
+index ff77d21..e4009e0 100644
+--- a/app/Jobs/SendPortalAccessWhatsApp.php
++++ b/app/Jobs/SendPortalAccessWhatsApp.php
+@@ -3,6 +3,7 @@
+ namespace App\Jobs;
+ 
+ use App\Application\Customer\Exceptions\PortalWhatsAppException;
++use App\Application\Customer\Services\EnterprisePortalBridge;
+ use App\Application\Customer\Services\PortalAccessLinkService;
+ use App\Application\Customer\Services\PortalAccessOtpService;
+ use App\Application\Customer\Services\PortalWhatsAppService;
+@@ -26,6 +27,9 @@ public function __construct(public string $notificationId, public int $attempt)
+ 
+     public function handle(PortalAccessLinkService $links, PortalWhatsAppService $whatsapp): void
+     {
++        if (app(EnterprisePortalBridge::class)->dispatch($this->notificationId, $this->attempt)) {
++            return;
++        }
+         $row = DB::transaction(function () {
+             $row = PortalAccessNotification::query()->whereKey($this->notificationId)->lockForUpdate()->first();
+             if (! $row || $row->attempt !== $this->attempt || $row->status !== 'queued') {
+@@ -80,6 +84,9 @@ public function handle(PortalAccessLinkService $links, PortalWhatsAppService $wh
+ 
+     public function failed(?\Throwable $exception): void
+     {
++        if (app(EnterprisePortalBridge::class)->interrupted($this->notificationId, $this->attempt)) {
++            return;
++        }
+         // A worker crash after POST cannot safely be retried as a new send.
+         $this->finish('unknown', 'worker_interrupted');
+     }
+diff --git a/app/Models/EnterpriseTransportOwnership.php b/app/Models/EnterpriseTransportOwnership.php
+new file mode 100644
+index 0000000..d61caf0
+--- /dev/null
++++ b/app/Models/EnterpriseTransportOwnership.php
+@@ -0,0 +1,18 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++
++class EnterpriseTransportOwnership extends Model
++{
++    protected $table = 'enterprise_transport_ownerships';
++
++    public $incrementing = false;
++
++    protected $keyType = 'string';
++
++    protected $guarded = [];
++
++    protected $casts = ['material_claimed_at' => 'datetime', 'submission_started_at' => 'datetime', 'attempt' => 'integer', 'empresa_id' => 'integer', 'epoch' => 'integer', 'key_version' => 'integer', 'otp_generation' => 'integer', 'status_version' => 'integer'];
++}
+diff --git a/app/Support/EnterpriseBindings.php b/app/Support/EnterpriseBindings.php
+new file mode 100644
+index 0000000..89cfe6f
+--- /dev/null
++++ b/app/Support/EnterpriseBindings.php
+@@ -0,0 +1,18 @@
++<?php
++
++namespace App\Support;
++
++final class EnterpriseBindings
++{
++    public static function find(string $integration): array
++    {
++        $all = array_values((array) config('enterprise-whatsapp.companies', []));
++        foreach ((array) config('enterprise-whatsapp.historical_bindings', []) as $id => $binding) {
++            $all[] = ['integration_id' => $id, ...$binding];
++        }
++        $matches = array_values(array_filter($all, fn ($b) => is_array($b) && ($b['integration_id'] ?? null) === $integration));
++        abort_unless(count($matches) === 1, 401, 'integration_binding_unknown_or_ambiguous');
++
++        return $matches[0];
++    }
++}
+diff --git a/app/Support/EnterpriseSimulation.php b/app/Support/EnterpriseSimulation.php
+new file mode 100644
+index 0000000..9593714
+--- /dev/null
++++ b/app/Support/EnterpriseSimulation.php
+@@ -0,0 +1,24 @@
++<?php
++
++namespace App\Support;
++
++use Illuminate\Support\Facades\Http;
++
++final class EnterpriseSimulation
++{
++    public static function ensure(): void
++    {
++        $c = config('database.connections');
++        abort_unless(app()->environment('testing') && is_array($c) && array_keys($c) === ['testing'] && config('database.default') === 'testing' && ($c['testing']['driver'] ?? null) === 'sqlite' && ($c['testing']['database'] ?? null) === ':memory:' && empty($c['testing']['url']), 503, 'enterprise_simulation_only');
++        Http::preventStrayRequests();
++    }
++
++    public static function endpoint(string $base, string $path): string
++    {
++        $p = parse_url($base);
++        $host = is_array($p) ? ($p['host'] ?? '') : '';
++        abort_unless(is_array($p) && ($p['scheme'] ?? null) === 'https' && preg_match('/^[a-z0-9][a-z0-9.\-]*[a-z0-9]$/Di', $host) && str_contains($host, '.') && ! filter_var($host, FILTER_VALIDATE_IP) && ! isset($p['user']) && ! isset($p['pass']) && ! isset($p['query']) && ! isset($p['fragment']) && ! isset($p['port']) && in_array($p['path'] ?? '', ['', '/'], true), 422, 'invalid_enterprise_endpoint');
++
++        return 'https://'.$host.$path;
++    }
++}
+diff --git a/config/enterprise-whatsapp.php b/config/enterprise-whatsapp.php
+new file mode 100644
+index 0000000..82c6b47
+--- /dev/null
++++ b/config/enterprise-whatsapp.php
+@@ -0,0 +1,9 @@
++<?php
++
++return [
++    'enabled' => false,
++    // Explicit company bindings and exclusive credentials must be provisioned separately.
++    'companies' => [],
++    'historical_bindings' => [],
++    'signature_window' => 300,
++];
+diff --git a/database/migrations/2026_12_27_100500_create_enterprise_transport_ledger.php b/database/migrations/2026_12_27_100500_create_enterprise_transport_ledger.php
+new file mode 100644
+index 0000000..8829948
+--- /dev/null
++++ b/database/migrations/2026_12_27_100500_create_enterprise_transport_ledger.php
+@@ -0,0 +1,54 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('enterprise_transport_ownerships', function (Blueprint $t): void {
++            $t->uuid('id')->primary();
++            $t->uuid('notification_id');
++            $t->unsignedInteger('attempt');
++            $t->unsignedBigInteger('empresa_id');
++            $t->string('owner', 32);
++            $t->unsignedInteger('epoch');
++            $t->string('integration_id', 26)->nullable();
++            $t->string('base_url')->nullable();
++            $t->unsignedInteger('key_version')->nullable();
++            $t->uuid('material_reference')->unique();
++            $t->unsignedInteger('otp_generation');
++            $t->string('purpose', 32);
++            $t->string('state', 32)->default('pending');
++            $t->timestamp('submission_started_at')->nullable();
++            $t->timestamp('material_claimed_at')->nullable();
++            $t->string('enterprise_message_id', 26)->nullable();
++            $t->unsignedInteger('status_version')->default(0);
++            $t->char('status_hash', 64)->nullable();
++            $t->timestamps();
++            $t->unique(['notification_id', 'attempt']);
++            $t->foreign('notification_id')->references('id')->on('portal_access_notifications')->restrictOnDelete();
++            $t->foreign('empresa_id')->references('id')->on('empresas')->restrictOnDelete();
++        });
++        Schema::create('enterprise_status_inbox', function (Blueprint $t): void {
++            $t->uuid('event_id')->primary();
++            $t->char('body_hash', 64);
++            $t->string('outcome', 32);
++            $t->timestamps();
++        });
++        Schema::create('enterprise_material_nonces', function (Blueprint $t): void {
++            $t->uuid('nonce')->primary();
++            $t->char('body_hash', 64);
++            $t->timestamps();
++        });
++    }
++
++    public function down(): void
++    {
++        foreach (['enterprise_material_nonces', 'enterprise_status_inbox', 'enterprise_transport_ownerships'] as $table) {
++            Schema::dropIfExists($table);
++        }
++    }
++};
+diff --git a/docs/enterprise-whatsapp-lote-04.md b/docs/enterprise-whatsapp-lote-04.md
+new file mode 100644
+index 0000000..9219e24
+--- /dev/null
++++ b/docs/enterprise-whatsapp-lote-04.md
+@@ -0,0 +1,25 @@
++# Adapter ERP → WhatsApp Enterprise — LOTE 04
++
++Data: 27/12/2026. Implementação apenas nesta worktree/branch isolada; não aplicada à worktree original. Não há migrations/testes em bases persistentes, configuração Meta alterada ou envios reais. A flag config/enterprise-whatsapp.php fica false e sem bindings/credenciais.
++
++## Comportamento
++
++PortalAccessNotificationService grava o owner/epoch por tentativa antes do enqueue. SendPortalAccessWhatsApp consulta esse owner: legacy conserva o percurso existente; enterprise faz handoff com referência e chave estável, sem código no envelope nem fallback. Jobs antigos sem ledger continuam legacy, mesmo depois de activar a selecção de novas tentativas. Interrupções do handoff podem repetir a mesma chave; não se cria outro envio ou OTP por falha da API.
++
++POST /api/enterprise/v1/material valida assinatura com domínio material antes do JSON, referência/nonce de uso único, binding/versão, portal, tentativa/geração, expiração, consumo/verificação e limite de falhas. O código de oito dígitos vem do PortalAccessOtpService existente e só sai em resposta efémera, sem cache; a libertação não o valida/consome. UTILITY utiliza parâmetros gerados no ERP no momento da obtenção, sem cópia persistente no Enterprise.
++
++POST /api/enterprise/v1/status-events verifica domínio status, versão de chave e event_id, deduplica/grava atomicamente e projecta apenas metadados. Callback precoce pode fixar message_id antes do ACK; versão antiga não sobrepõe nova; tentativa anterior não altera a actual. historical_bindings conserva autenticação de integrações anteriores. Revogar allow_material não remove a chave necessária a callbacks ainda pendentes.
++
++Rollback desliga a escolha enterprise para novos pedidos e fecha/pausa a epoch no Enterprise. Não apaga ownerships, notificações, IDs ou chaves históricas. Tentativa aceite/incerta não passa ao legado por retry ou mudança de flag. A operação de credenciais já gravada continua válida quando a API está indisponível. O algoritmo/chave/validação/consumo OTP e o receptor Meta legado permanecem sem alterações.
++
++## Testes isolados
++
++Usar PHPUnit com tests/Enterprise/phpunit.xml e WAE_VENDOR_AUTOLOAD a apontar para vendor local compatível, apenas em leitura. O autoloader aponta App/Tests/Factories para esta worktree. O bootstrap força chave efémera, testing, SQLite :memory: único, cache/sessão em array, mail/fila inofensivos e HTTP não simulado bloqueado. Não carrega o .env original. A antiga configuração phpunit.xml foi sanitizada para impedir reutilização de credenciais; o seu diff é excluído do patch exportado para Enterprise.
++
++A fixture usa migrations portáveis. Exclui o procedimento AgruparMercadorias, create_mercadoria_fk_update, repair_subscription_onboarding_schema_drift e make_fk_importacao_nullable_on_mercadorias. A reparação de subscrições tem equivalência SQLite explícita e o módulo fictício de clientes é provisionado na fixture. Não se alteram migrations legadas nem se afirma homologação MySQL.
++
++Executam-se as 80 regressões existentes de portal/WhatsApp, mais AdapterTest. As asserções originais não são removidas/relaxadas. O projecto Enterprise inclui um runner por pipes que exercita os dois kernels em bases independentes, sem escutar portas nem fazer HTTP real; os seus processos terminam no fim.
++
++## Antes de qualquer aplicação real
++
++Rever/aprovar o patch e as migrations numa worktree própria; confirmar inventário/backfill de pendentes legados e retenção; provisionar credenciais exclusivas/bindings; homologar MySQL/concorrência e destinos/DNS; definir recuperação de unknown/failed, observabilidade e restore. Não reutilizar tokens/callbacks Meta do ERP. Estas operações e a activação real não estão autorizadas nesta entrega.
+diff --git a/routes/api.php b/routes/api.php
+index 49c4608..cfef436 100755
+--- a/routes/api.php
++++ b/routes/api.php
+@@ -5,6 +5,7 @@
+ use App\Http\Controllers\APIs\PautaAduaneiraController;
+ use App\Http\Controllers\AppyPayWebhookController;
+ use App\Http\Controllers\ContactMessageController;
++use App\Http\Controllers\EnterprisePortalController;
+ use App\Http\Controllers\NewsletterSubscriberController;
+ use App\Http\Controllers\WhatsAppWebhookController;
+ use Illuminate\Http\Request;
+@@ -60,3 +61,8 @@
+     Route::get('cliente/{nif}', [NifVerificationController::class, 'verifyCliente']);
+     Route::get('exportador/{nif}', [NifVerificationController::class, 'verifyExportador']);
+ });
++
++Route::prefix('enterprise/v1')->middleware('throttle:120,1')->group(function () {
++    Route::post('/material', [EnterprisePortalController::class, 'material']);
++    Route::post('/status-events', [EnterprisePortalController::class, 'status']);
++});
+diff --git a/tests/Enterprise/Cases/AdapterTest.php b/tests/Enterprise/Cases/AdapterTest.php
+new file mode 100644
+index 0000000..4b4f3e1
+--- /dev/null
++++ b/tests/Enterprise/Cases/AdapterTest.php
+@@ -0,0 +1,303 @@
++<?php
++
++namespace Tests\Enterprise\Cases;
++
++use App\Application\Customer\Actions\CriarCredenciaisClientePortalAction;
++use App\Application\Customer\Services\EnterprisePortalBridge;
++use App\Application\Customer\Services\PortalAccessLinkService;
++use App\Application\Customer\Services\PortalAccessNotificationService;
++use App\Application\Customer\Services\PortalAccessOtpService;
++use App\Application\Customer\Services\PortalWhatsAppService;
++use App\Jobs\SendPortalAccessWhatsApp;
++use App\Models\ClientePortal;
++use App\Models\EnterpriseTransportOwnership;
++use App\Models\PortalAccessNotification;
++use Illuminate\Foundation\Testing\DatabaseTransactions;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Http;
++use Illuminate\Support\Facades\Mail;
++use Illuminate\Support\Facades\Queue;
++use Illuminate\Support\Str;
++use Tests\Feature\Processo\ProcessoTestFixtures;
++use Tests\TestCase;
++
++class AdapterTest extends TestCase
++{
++    use DatabaseTransactions,ProcessoTestFixtures;
++
++    private $company;
++
++    private $customer;
++
++    private string $integration;
++
++    private string $secret = 'fictional-exclusive-signing-secret-00000000001';
++
++    private string $token = 'fictional-erp-api-token-00000000000000000001';
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        Mail::fake();
++        Queue::fake();
++        $this->withoutVite();
++        config(['app.url' => 'https://portal.example.test', 'cache.default' => 'array']);
++        [$user,$this->company] = $this->createTenant('WAE-'.bin2hex(random_bytes(3)));
++        $this->customer = $this->createCustomer($this->company, $user, 'WAE-'.bin2hex(random_bytes(3)));
++        $this->customer->update(['Telephone' => '+15550000002']);
++        $this->grantTenantPermissions($user, ['customers.manage_portal_credentials']);
++        $this->signInTenant($user);
++        $this->integration = (string) Str::ulid();
++        config(['enterprise-whatsapp.enabled' => true, 'enterprise-whatsapp.companies' => [$this->company->id => ['enabled' => true, 'epoch' => 1, 'integration_id' => $this->integration, 'base_url' => 'https://enterprise.example.test', 'key_version' => 1, 'keys' => [1 => ['api_token' => $this->token, 'shared_secret' => $this->secret, 'allow_material' => true]]]]]);
++    }
++
++    private function access(): PortalAccessNotification
++    {
++        $dto = app(CriarCredenciaisClientePortalAction::class)->execute($this->customer->id);
++
++        return PortalAccessNotification::findOrFail($dto->notificationId);
++    }
++
++    private function runJob(PortalAccessNotification $row): void
++    {
++        (new SendPortalAccessWhatsApp($row->id, $row->attempt))->handle(app(PortalAccessLinkService::class), app(PortalWhatsAppService::class));
++    }
++
++    private function snapshot(PortalAccessNotification $row, int $version = 1, string $state = 'queued', ?string $delivery = null): array
++    {
++        $o = EnterpriseTransportOwnership::where('notification_id', $row->id)->where('attempt', $row->attempt)->firstOrFail();
++
++        return ['schema_version' => 1, 'type' => 'notification.status', 'integration_id' => $this->integration, 'notification_id' => $row->id, 'attempt' => $row->attempt, 'epoch' => $o->epoch, 'message_id' => $o->enterprise_message_id ?: (string) Str::ulid(), 'status_version' => $version, 'state' => $state, 'delivery_state' => $delivery, 'provider_message_id' => $state === 'accepted' ? 'wamid.EnterpriseFixture' : null, 'failure_code' => null];
++    }
++
++    private function signed(string $kind, array $data, ?string $id = null, ?int $timestamp = null, ?string $secret = null)
++    {
++        $raw = json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
++        $id ??= (string) Str::uuid();
++        $time = (string) ($timestamp ?? time());
++
++        return $this->call('POST', '/api/enterprise/v1/'.($kind === 'material' ? 'material' : 'status-events'), [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_WAE_INTEGRATION' => $this->integration, 'HTTP_X_WAE_KEY_VERSION' => '1', 'HTTP_X_WAE_EVENT_ID' => $id, 'HTTP_X_WAE_TIMESTAMP' => $time, 'HTTP_X_WAE_SIGNATURE' => 'sha256='.hash_hmac('sha256', $kind.'.'.$time.'.'.$id.'.'.$raw, $secret ?? $this->secret)], $raw);
++    }
++
++    private function material(PortalAccessNotification $row): array
++    {
++        $o = EnterpriseTransportOwnership::where('notification_id', $row->id)->where('attempt', $row->attempt)->firstOrFail();
++
++        return ['integration_id' => $this->integration, 'notification_id' => $row->id, 'attempt' => $row->attempt, 'epoch' => $o->epoch, 'material_reference' => $o->material_reference, 'message_id' => $o->enterprise_message_id ?: (string) Str::ulid(), 'purpose' => 'authentication', 'expires_at' => $row->expires_at->utc()->toIso8601String()];
++    }
++
++    public function test_feature_flag_defaults_to_legacy_and_does_not_call_enterprise(): void
++    {
++        config(['enterprise-whatsapp.enabled' => false]);
++        $row = $this->access();
++        $o = EnterpriseTransportOwnership::where('notification_id', $row->id)->first();
++        $this->assertSame('legacy', $o->owner);
++        $this->assertFalse(app(EnterprisePortalBridge::class)->dispatch($row->id, $row->attempt));
++        Http::assertNothingSent();
++    }
++
++    public function test_pinned_enterprise_owner_survives_flag_rollback_and_duplicate_jobs(): void
++    {
++        $row = $this->access();
++        $snapshot = $this->snapshot($row);
++        Http::fake(['https://enterprise.example.test/*' => Http::response($snapshot)]);
++        config(['enterprise-whatsapp.enabled' => false]);
++        $this->runJob($row);
++        $this->runJob($row);
++        Http::assertSentCount(1);
++        $this->assertSame('enterprise', EnterpriseTransportOwnership::where('notification_id', $row->id)->first()->owner);
++        $this->assertSame('queued', $row->refresh()->status);
++        $this->assertNotNull(ClientePortal::find($row->cliente_portal_id));
++    }
++
++    public function test_old_job_without_ledger_stays_legacy_after_flag_enabled(): void
++    {
++        $row = $this->access();
++        EnterpriseTransportOwnership::where('notification_id', $row->id)->delete();
++        $this->assertFalse(app(EnterprisePortalBridge::class)->dispatch($row->id, $row->attempt));
++        Http::assertNothingSent();
++    }
++
++    public function test_outage_preserves_credentials_and_reuses_same_key_without_meta_fallback(): void
++    {
++        $row = $this->access();
++        $portal = ClientePortal::find($row->cliente_portal_id);
++        $password = $portal->getRawOriginal('password');
++        $requests = [];
++        Http::fake(['https://enterprise.example.test/*' => function ($r) use (&$requests) {
++            $requests[] = $r;
++
++            return Http::response([], 503);
++        }]);
++        $this->runJob($row);
++        $this->runJob($row);
++        Http::assertSentCount(2);
++        $this->assertSame($requests[0]->header('Idempotency-Key'), $requests[1]->header('Idempotency-Key'));
++        $this->assertSame($requests[0]->body(), $requests[1]->body());
++        $this->assertSame($password, $portal->refresh()->getRawOriginal('password'));
++        $this->assertSame('unknown', $row->refresh()->status);
++        $this->assertSame(1, $row->attempt);
++        foreach ($requests as $request) {
++            $this->assertStringNotContainsString('graph.facebook.com', $request->url());
++            $this->assertArrayNotHasKey('code', $request->data());
++        }
++    }
++
++    public function test_ephemeral_material_is_returned_only_for_exact_current_attempt(): void
++    {
++        $row = $this->access();
++        $code = app(PortalAccessOtpService::class)->code($row);
++        $response = $this->signed('material', $this->material($row))->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertJsonPath('code', $code);
++        $this->assertSame(8, strlen($code));
++        foreach (['enterprise_transport_ownerships', 'enterprise_material_nonces', 'enterprise_status_inbox', 'portal_access_notifications'] as $table) {
++            $this->assertStringNotContainsString($code, DB::table($table)->get()->toJson());
++        }
++    }
++
++    public function test_material_nonce_replay_and_invalid_signature_are_rejected(): void
++    {
++        $row = $this->access();
++        $data = $this->material($row);
++        $nonce = (string) Str::uuid();
++        $this->signed('material', $data, $nonce)->assertOk();
++        $this->signed('material', $data, $nonce)->assertConflict();
++        $this->signed('material', $data, secret: 'wrong-exclusive-secret')->assertUnauthorized();
++        $this->signed('material', $data, timestamp: time() - 301)->assertUnauthorized();
++    }
++
++    public function test_expired_verified_consumed_and_superseded_otp_are_not_released(): void
++    {
++        $row = $this->access();
++        $expiry = $row->expires_at;
++        foreach (['expired', 'verified', 'consumed', 'superseded'] as $case) {
++            $row->update(['expires_at' => $expiry, 'otp_verified_at' => null, 'consumed_at' => null, 'status' => 'queued']);
++            $d = $this->material($row);
++            $row->update(match ($case) {
++                'expired' => ['expires_at' => now()->subMinute()],'verified' => ['otp_verified_at' => now()],'consumed' => ['consumed_at' => now()],default => ['status' => 'superseded']
++            });
++            $this->signed('material', $d)->assertGone();
++        }
++    }
++
++    public function test_wrong_generation_and_wrong_attempt_do_not_release_otp(): void
++    {
++        $row = $this->access();
++        $d = $this->material($row);
++        $row->increment('otp_generation');
++        $this->signed('material', $d)->assertGone();
++        $d['attempt'] = 99;
++        $this->signed('material', $d)->assertNotFound();
++    }
++
++    public function test_revoked_material_key_still_accepts_old_status_callbacks(): void
++    {
++        $row = $this->access();
++        config(['enterprise-whatsapp.companies.'.$this->company->id.'.keys.1.allow_material' => false]);
++        $this->signed('material', $this->material($row))->assertForbidden();
++        $id = (string) Str::uuid();
++        $data = ['event_id' => $id, ...$this->snapshot($row, 3, 'accepted')];
++        $this->signed('status', $data, $id)->assertOk();
++        $this->assertSame('accepted', $row->refresh()->status);
++    }
++
++    public function test_status_callbacks_deduplicate_and_do_not_regress_versions(): void
++    {
++        $row = $this->access();
++        $id = (string) Str::uuid();
++        $base = $this->snapshot($row, 5, 'accepted', 'read');
++        $read = ['event_id' => $id, ...$base];
++        $this->signed('status', $read, $id)->assertOk();
++        $this->signed('status', $read, $id)->assertOk()->assertJsonPath('status', 'duplicate');
++        $id2 = (string) Str::uuid();
++        $this->signed('status', ['event_id' => $id2, ...array_replace($base, ['status_version' => 3, 'delivery_state' => 'sent'])], $id2)->assertOk();
++        $this->assertSame('read', $row->refresh()->whatsapp_delivery_status);
++        $this->assertSame(2, DB::table('enterprise_status_inbox')->count());
++    }
++
++    public function test_early_callback_wins_over_late_submission_snapshot(): void
++    {
++        $row = $this->access();
++        $base = $this->snapshot($row);
++        Http::fake(['https://enterprise.example.test/*' => function () use ($base) {
++            $id = (string) Str::uuid();
++            $this->signed('status', ['event_id' => $id, ...array_replace($base, ['status_version' => 5, 'state' => 'accepted', 'delivery_state' => 'delivered', 'provider_message_id' => 'wamid.EnterpriseFixture'])], $id)->assertOk();
++
++            return Http::response($base);
++        }]);
++        $this->runJob($row);
++        $this->assertSame('delivered', $row->refresh()->whatsapp_delivery_status);
++        $this->assertSame('accepted', $row->status);
++    }
++
++    public function test_callback_conflicts_bad_signature_and_unknown_tenant_fail_closed(): void
++    {
++        $row = $this->access();
++        $id = (string) Str::uuid();
++        $data = ['event_id' => $id, ...$this->snapshot($row, 3, 'accepted')];
++        $this->signed('status', $data, $id)->assertOk();
++        $this->signed('status', array_replace($data, ['delivery_state' => 'read']), $id)->assertConflict();
++        $id2 = (string) Str::uuid();
++        $this->signed('status', ['event_id' => $id2, ...array_replace($data, ['event_id' => $id2, 'epoch' => 99])], $id2)->assertConflict();
++        $this->signed('status', $data, $id, secret: 'bad')->assertUnauthorized();
++    }
++
++    public function test_erp_still_validates_and_consumes_its_own_otp(): void
++    {
++        $row = $this->access();
++        $portal = ClientePortal::findOrFail($row->cliente_portal_id);
++        $otp = app(PortalAccessOtpService::class);
++        $code = $otp->code($row);
++        $grant = $otp->verify($portal->username, $code);
++        $this->assertNotNull($grant);
++        $this->assertTrue($otp->consume($grant, 'FictionalPassword123!'));
++        $this->assertFalse($otp->consume($grant, 'OtherPassword123!'));
++        $this->signed('material', $this->material($row->refresh()))->assertGone();
++    }
++
++    public function test_provider_accepted_or_uncertain_attempt_cannot_be_reassigned_by_manual_retry(): void
++    {
++        $row = $this->access();
++        $snapshot = $this->snapshot($row, 3, 'accepted', 'failed');
++        Http::fake(['https://enterprise.example.test/*' => Http::response($snapshot)]);
++        $this->runJob($row);
++        config(['enterprise-whatsapp.enabled' => false]);
++        app(PortalAccessNotificationService::class)->retry($row->refresh());
++        $this->assertSame(1, $row->refresh()->attempt);
++        $this->assertSame(1, EnterpriseTransportOwnership::where('notification_id', $row->id)->count());
++        Http::assertSentCount(1);
++    }
++
++    public function test_interrupted_handoff_reuses_business_key_and_keeps_owner_after_rollback(): void
++    {
++        $row = $this->access();
++        $o = EnterpriseTransportOwnership::where('notification_id', $row->id)->first();
++        $o->update(['state' => 'submitting', 'submission_started_at' => now()->subMinutes(3)]);
++        $row->update(['status' => 'sending']);
++        config(['enterprise-whatsapp.enabled' => false]);
++        Http::fake(['https://enterprise.example.test/*' => Http::response($this->snapshot($row))]);
++        $this->runJob($row);
++        Http::assertSentCount(1);
++        Http::assertSent(fn ($r) => $r->hasHeader('Idempotency-Key', $o->id));
++        $this->assertSame('enterprise', $o->refresh()->owner);
++    }
++
++    public function test_material_reference_cannot_be_used_twice_with_fresh_nonce(): void
++    {
++        $row = $this->access();
++        $data = $this->material($row);
++        $this->signed('material', $data)->assertOk();
++        $this->signed('material', $data)->assertConflict();
++        $this->assertNull($row->refresh()->otp_verified_at);
++        $this->assertNull($row->consumed_at);
++    }
++
++    public function test_replaced_binding_can_retain_authenticated_historical_callbacks(): void
++    {
++        $row = $this->access();
++        $old = config('enterprise-whatsapp.companies.'.$this->company->id);
++        config(['enterprise-whatsapp.historical_bindings' => [$this->integration => $old], 'enterprise-whatsapp.companies.'.$this->company->id.'.integration_id' => (string) Str::ulid()]);
++        $id = (string) Str::uuid();
++        $this->signed('status',['event_id' => $id, ...$this->snapshot($row,3,'accepted')],$id)->assertOk();
++        $this->assertSame('accepted',$row->refresh()->status);
++    }
++}
+diff --git a/tests/Enterprise/IsolatedRuntime.php b/tests/Enterprise/IsolatedRuntime.php
+new file mode 100644
+index 0000000..e364de9
+--- /dev/null
++++ b/tests/Enterprise/IsolatedRuntime.php
+@@ -0,0 +1,70 @@
++<?php
++
++namespace Tests\Enterprise;
++
++use App\Models\Module;
++use Illuminate\Contracts\Console\Kernel;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Foundation\Application;
++use Illuminate\Foundation\Bootstrap\RegisterProviders;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Http;
++use Illuminate\Support\Facades\Schema;
++
++final class IsolatedRuntime
++{
++    private static ?\PDO $database = null;
++
++    public static function create(): Application
++    {
++        $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
++        $app->loadEnvironmentFrom('.env.testing');
++        if ($app->configurationIsCached()) {
++            throw new \RuntimeException('Cached configuration forbidden.');
++        }
++        $app->beforeBootstrapping(RegisterProviders::class, function (Application $app): void {
++            if (! $app->environment('testing')) {
++                throw new \RuntimeException('Testing only.');
++            }
++            $app->make('config')->set(['database.default' => 'testing', 'database.connections' => ['testing' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true]], 'cache.default' => 'array', 'session.driver' => 'array', 'queue.default' => 'null', 'mail.default' => 'array', 'broadcasting.default' => 'null', 'logging.default' => 'null']);
++        });
++        $kernel = $app->make(Kernel::class);
++        $kernel->bootstrap();
++        Http::preventStrayRequests();
++        if (self::$database) {
++            DB::connection()->setPdo(self::$database);
++        } else {
++            self::$database = DB::connection()->getPdo();
++            // Stored procedure and unrelated MySQL-only schema repairs are outside this SQLite fixture.
++            $excluded = ['2025_01_10_062547_create_mercadoria_fk_update.php', '2024_11_20_123009_create_agrupar_mercadorias_procedure.php', '2026_03_13_120000_repair_subscription_onboarding_schema_drift.php', '2026_06_26_000001_make_fk_importacao_nullable_on_mercadorias_table.php'];
++            $paths = array_values(array_filter(glob(database_path('migrations/*.php')), fn ($p) => ! in_array(basename($p), $excluded, true)));
++            ob_start();
++            try {
++                $code = $kernel->call('migrate', ['--database' => 'testing', '--path' => $paths, '--realpath' => true, '--force' => true, '--no-interaction' => true]);
++            } finally {
++                ob_end_clean();
++            }
++            if ($code !== 0) {
++                throw new \RuntimeException($kernel->output());
++            }
++            // SQLite equivalent of the excluded subscription repair; no production migration is changed.
++            Schema::table('subscricoes', function (Blueprint $t): void {
++                if (! Schema::hasColumn('subscricoes', 'data_inicio')) {
++                    $t->timestamp('data_inicio')->nullable();
++                }
++                if (! Schema::hasColumn('subscricoes', 'activated_at')) {
++                    $t->timestamp('activated_at')->nullable();
++                }
++                $t->string('status', 20)->default('pendente')->change();
++            });
++            Schema::table('pagamento_onlines', function (Blueprint $t): void {
++                if (! Schema::hasColumn('pagamento_onlines', 'paid_at')) {
++                    $t->timestamp('paid_at')->nullable();
++                }
++            });
++            Module::firstOrCreate(['module_name' => config('navigation.module_codes.clientes.0')], ['price' => 0]);
++        }
++
++        return $app;
++    }
++}
+diff --git a/tests/Enterprise/bootstrap.php b/tests/Enterprise/bootstrap.php
+new file mode 100644
+index 0000000..5696ce5
+--- /dev/null
++++ b/tests/Enterprise/bootstrap.php
+@@ -0,0 +1,31 @@
++<?php
++
++$root = dirname(__DIR__, 2);
++foreach (['bootstrap/cache/config.php', 'bootstrap/cache/routes-v7.php'] as $cache) {
++    if (is_file($root.'/'.$cache)) {
++        throw new RuntimeException('Cached runtime forbidden.');
++    }
++}
++$forced = ['APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)), 'WAE_ISOLATED_TESTS' => '1', 'DB_CONNECTION' => 'testing', 'DB_DATABASE' => ':memory:', 'DB_URL' => '', 'DB_HOST' => '127.0.0.1', 'DB_PORT' => '1', 'DB_USERNAME' => 'unconfigured', 'DB_PASSWORD' => '', 'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'null', 'MAIL_MAILER' => 'array', 'APP_CONFIG_CACHE' => 'bootstrap/cache/wae-test-config.php', 'APP_PACKAGES_CACHE' => 'bootstrap/cache/wae-test-packages.php', 'APP_SERVICES_CACHE' => 'bootstrap/cache/wae-test-services.php', 'VIEW_COMPILED_PATH' => $root.'/storage/framework/testing/views'];
++foreach ($forced as $k => $v) {
++    putenv($k.'='.$v);
++    $_ENV[$k] = $_SERVER[$k] = $v;
++}
++$autoload = getenv('WAE_VENDOR_AUTOLOAD') ?: $root.'/vendor/autoload.php';
++putenv('COMPOSER_VENDOR_DIR='.dirname($autoload));
++$_ENV['COMPOSER_VENDOR_DIR'] = $_SERVER['COMPOSER_VENDOR_DIR'] = dirname($autoload);
++$loader = require $autoload;
++foreach (['App\\' => 'app/', 'Tests\\' => 'tests/', 'Database\\Factories\\' => 'database/factories/', 'Database\\Seeders\\' => 'database/seeders/'] as $prefix => $path) {
++    $loader->setPsr4($prefix, $root.'/'.$path);
++    foreach ($loader->getClassMap() as $class => $file) {
++        if (str_starts_with($class, $prefix)) {
++            $candidate = $root.'/'.$path.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
++            if (is_file($candidate)) {
++                $loader->addClassMap([$class => $candidate]);
++            }
++        }
++    }
++}
++if (! is_dir($forced['VIEW_COMPILED_PATH'])) {
++    mkdir($forced['VIEW_COMPILED_PATH'], 0775, true);
++}
+diff --git a/tests/Enterprise/phpunit.xml b/tests/Enterprise/phpunit.xml
+new file mode 100644
+index 0000000..a85dc1e
+--- /dev/null
++++ b/tests/Enterprise/phpunit.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<phpunit bootstrap="bootstrap.php" colors="false" cacheDirectory="../../storage/framework/testing/phpunit">
++<testsuites><testsuite name="Enterprise"><directory>Cases</directory><file>../Feature/Portal/CustomerPortalDeliveryTest.php</file><file>../Feature/Portal/ClientePortalSecurityTest.php</file><file>../Feature/WhatsAppWebhookTest.php</file><file>../Feature/WhatsAppReviewTest.php</file></testsuite></testsuites>
++</phpunit>
+diff --git a/tests/Enterprise/wire-worker.php b/tests/Enterprise/wire-worker.php
+new file mode 100644
+index 0000000..bd8f50f
+--- /dev/null
++++ b/tests/Enterprise/wire-worker.php
+@@ -0,0 +1,164 @@
++<?php
++
++use App\Application\Customer\Actions\CriarCredenciaisClientePortalAction;
++use App\Application\Customer\Services\PortalAccessLinkService;
++use App\Application\Customer\Services\PortalAccessNotificationService;
++use App\Application\Customer\Services\PortalAccessOtpService;
++use App\Application\Customer\Services\PortalWhatsAppService;
++use App\Jobs\SendPortalAccessWhatsApp;
++use App\Models\ClientePortal;
++use App\Models\EnterpriseTransportOwnership;
++use App\Models\PortalAccessNotification;
++use Illuminate\Http\Client\Factory;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Http;
++use Illuminate\Support\Facades\Mail;
++use Illuminate\Support\Facades\Queue;
++use Tests\Feature\Processo\ProcessoTestFixtures;
++use Tests\TestCase;
++
++chdir(dirname(__DIR__, 2));
++require 'tests/Enterprise/bootstrap.php';
++function wire(array $data): void
++{
++    fwrite(STDOUT, json_encode($data, JSON_THROW_ON_ERROR)."\n");
++    fflush(STDOUT);
++}
++function fakeWire(): void
++{
++    Http::swap(new Factory);
++    Http::preventStrayRequests();
++    Http::fake(function ($r) {
++        wire(['kind' => 'http', 'url' => $r->url(), 'method' => $r->method(), 'headers' => $r->headers(), 'body' => $r->body()]);
++        $response = json_decode(fgets(STDIN), true, 32, JSON_THROW_ON_ERROR);
++
++        return Http::response($response['body'], $response['status'], $response['headers'] ?? []);
++    });
++}
++class ErpWireFixture extends TestCase
++{
++    use ProcessoTestFixtures;
++
++    private $company;
++
++    private $customer;
++
++    private $row;
++
++    private ?string $initialHash = null;
++
++    public function fixture(): void {}
++
++    public function boot(): void
++    {
++        parent::setUp();
++        $this->withoutVite();
++        Mail::fake();
++        Queue::fake();
++        config(['app.url' => 'https://portal.example.test', 'cache.default' => 'array']);
++        [$u,$this->company] = $this->createTenant('WIRE-'.bin2hex(random_bytes(3)));
++        $this->customer = $this->createCustomer($this->company, $u, 'WIRE-'.bin2hex(random_bytes(3)));
++        $this->customer->update(['Telephone' => '+15550000002']);
++        $this->grantTenantPermissions($u, ['customers.manage_portal_credentials']);
++        $this->signInTenant($u);
++    }
++
++    public function create(array $c): array
++    {
++        config(['enterprise-whatsapp.enabled' => true, 'enterprise-whatsapp.companies' => [$this->company->id => ['enabled' => true, 'epoch' => 1, 'integration_id' => $c['integration_id'], 'base_url' => 'https://enterprise.example.test', 'key_version' => 1, 'keys' => [1 => ['api_token' => $c['api_token'], 'shared_secret' => $c['shared_secret'], 'allow_material' => true]]]]]);
++        $dto = app(CriarCredenciaisClientePortalAction::class)->execute($this->customer->id);
++        $this->row = PortalAccessNotification::findOrFail($dto->notificationId);
++        $this->initialHash = ClientePortal::find($this->row->cliente_portal_id)->getRawOriginal('password');
++
++        return $this->state([]);
++    }
++
++    public function job(array $c): array
++    {
++        $row = isset($c['notification_id']) ? PortalAccessNotification::findOrFail($c['notification_id']) : $this->row;
++        (new SendPortalAccessWhatsApp($row->id, $row->attempt))->handle(app(PortalAccessLinkService::class), app(PortalWhatsAppService::class));
++
++        return $this->state([]);
++    }
++
++    public function request(array $c): array
++    {
++        $server = [];
++        foreach ($c['headers'] ?? [] as $k => $v) {
++            $key = strtoupper(str_replace('-', '_', $k));
++            $server[$key === 'CONTENT_TYPE' ? $key : 'HTTP_'.$key] = is_array($v) ? implode(',', $v) : $v;
++        }$r = $this->call($c['method'], $c['url'], [], [], [], $server, $c['body'] ?? '');
++
++        return ['status' => $r->getStatusCode(), 'body' => json_decode($r->getContent(), true), 'headers' => []];
++    }
++
++    public function consume(): array
++    {
++        $row = $this->row->refresh();
++        $portal = ClientePortal::findOrFail($row->cliente_portal_id);
++        $s = app(PortalAccessOtpService::class);
++        $grant = $s->verify($portal->username, $s->code($row));
++
++        return ['consumed' => $grant !== null && $s->consume($grant, 'WireFictionalImporter123!')];
++    }
++
++    public function newLegacy(): array
++    {
++        config(['enterprise-whatsapp.enabled' => false]);
++        $portal = ClientePortal::findOrFail($this->row->cliente_portal_id);
++        $row = DB::transaction(fn () => app(PortalAccessNotificationService::class)->record($portal, 'wire-new-notification'));
++        $o = EnterpriseTransportOwnership::where('notification_id', $row->id)->firstOrFail();
++
++        return ['owner' => $o->owner, 'notification_id' => $row->id];
++    }
++
++    public function retry(): array
++    {
++        app(PortalAccessNotificationService::class)->retry($this->row->refresh());
++
++        return $this->state([]);
++    }
++
++    public function state(array $c): array
++    {
++        if (! $this->row) {
++            return [];
++        }$row = $this->row->refresh();
++        $o = EnterpriseTransportOwnership::where('notification_id', $row->id)->where('attempt', $row->attempt)->firstOrFail();
++        $code = app(PortalAccessOtpService::class)->code($row);
++        $raw = '';
++        foreach (DB::select("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'") as $t) {
++            $raw .= DB::table($t->name)->get()->toJson();
++        }
++
++return ['notification_id' => $row->id, 'owner' => $o->owner, 'state' => $row->status, 'delivery_state' => $row->whatsapp_delivery_status, 'attempt' => $row->attempt, 'version' => $o->status_version, 'credential_unchanged' => $this->initialHash === ClientePortal::find($row->cliente_portal_id)->getRawOriginal('password'), 'otp_in_database' => str_contains($raw, $code)];
++    }
++}
++ob_start();
++try {
++    $fixture = new ErpWireFixture('fixture');
++    $fixture->boot();
++} catch (Throwable $e) {
++    ob_end_clean();
++    wire(['kind' => 'error', 'class' => get_class($e), 'file' => basename($e->getFile()), 'line' => $e->getLine()]);
++    exit(1);
++}ob_end_clean();
++fakeWire();
++wire(['kind' => 'ready']);
++while ($line = fgets(STDIN)) {
++    $c = json_decode($line, true);
++    if (($c['op'] ?? null) === 'stop') {
++        wire(['kind' => 'result', 'stopped' => true]);
++        break;
++    }ob_start();
++    try {
++        $result = match ($c['op']) {
++            'create' => $fixture->create($c),'job' => $fixture->job($c),'http' => $fixture->request($c),'state' => $fixture->state($c),'consume' => $fixture->consume(),'new_legacy' => $fixture->newLegacy(),'retry' => $fixture->retry(),default => throw new RuntimeException('Unknown command')
++        };
++        ob_end_clean();
++        wire(['kind' => 'result', 'data' => $result]);
++    } catch (Throwable $e) {
++        ob_end_clean();
++        wire(['kind' => 'error', 'class' => get_class($e), 'file' => basename($e->getFile()), 'line' => $e->getLine()]);
++    }
++}
+diff --git a/tests/TestCase.php b/tests/TestCase.php
+index 7073e61..7277124 100755
+--- a/tests/TestCase.php
++++ b/tests/TestCase.php
+@@ -3,9 +3,22 @@
+ namespace Tests;
+ 
+ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Http;
++use Illuminate\Support\Facades\Storage;
++use Tests\Enterprise\IsolatedRuntime;
+ 
+ abstract class TestCase extends BaseTestCase
+ {
++    public function createApplication()
++    {
++        if (getenv('WAE_ISOLATED_TESTS') === '1') {
++            return IsolatedRuntime::create();
++        }
++
++        return parent::createApplication();
++    }
++
+     protected function setUp(): void
+     {
+         parent::setUp();
+@@ -15,12 +28,12 @@ protected function setUp(): void
+                 || ! app()->environment('testing')
+                 || config('database.connections.mysql.database') !== $expected
+                 || ! in_array(config('database.connections.mysql.host'), ['localhost', '127.0.0.1'], true)
+-                || \Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== $expected) {
++                || DB::connection()->getDatabaseName() !== $expected) {
+                 throw new \RuntimeException('Refusing tests outside disposable sandbox.');
+             }
+-            \Illuminate\Support\Facades\Http::preventStrayRequests();
+-            \Illuminate\Support\Facades\Storage::fake('s3');
+-            \Illuminate\Support\Facades\Storage::fake('local');
++            Http::preventStrayRequests();
++            Storage::fake('s3');
++            Storage::fake('local');
+         }
+     }
+ }

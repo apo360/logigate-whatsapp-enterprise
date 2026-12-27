@@ -1,0 +1,482 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ERP ephemeral material and signed status receiver (simulation only)",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://erp.example.test"
+    }
+  ],
+  "security": [
+    {
+      "SignedBody": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "SignedBody": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-WAE-Signature",
+        "description": "sha256=HMAC(secret, domain.timestamp.eventId.rawBody); domains material/status; window 300 seconds; verified per binding/key version."
+      }
+    },
+    "schemas": {
+      "MaterialRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "notification_id",
+          "attempt",
+          "epoch",
+          "purpose",
+          "material_reference",
+          "expires_at",
+          "integration_id",
+          "message_id"
+        ],
+        "properties": {
+          "notification_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "authentication",
+              "utility"
+            ]
+          },
+          "material_reference": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "integration_id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26
+          },
+          "message_id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26
+          }
+        }
+      },
+      "EphemeralMaterial": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "notification_id",
+          "attempt",
+          "epoch",
+          "purpose",
+          "material_reference",
+          "expires_at",
+          "integration_id",
+          "message_id",
+          "recipient"
+        ],
+        "properties": {
+          "notification_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "authentication",
+              "utility"
+            ]
+          },
+          "material_reference": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "integration_id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26
+          },
+          "message_id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26
+          },
+          "recipient": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{7,14}$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{8}$",
+            "format": "password",
+            "x-sensitive": true
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "x-sensitive": true
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "purpose": {
+                "const": "authentication"
+              }
+            },
+            "not": {
+              "required": [
+                "parameters"
+              ]
+            }
+          },
+          {
+            "required": [
+              "parameters"
+            ],
+            "properties": {
+              "purpose": {
+                "const": "utility"
+              }
+            },
+            "not": {
+              "required": [
+                "code"
+              ]
+            }
+          }
+        ]
+      },
+      "StatusEvent": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "occurred_at",
+          "schema_version",
+          "type",
+          "integration_id",
+          "notification_id",
+          "attempt",
+          "epoch",
+          "message_id",
+          "provider_attempt",
+          "channel_version_id",
+          "status_version",
+          "state",
+          "delivery_state",
+          "provider_message_id",
+          "failure_code"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "type": {
+            "const": "notification.status"
+          },
+          "integration_id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26
+          },
+          "notification_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "message_id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26
+          },
+          "provider_attempt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "channel_version_id": {
+            "type": "string"
+          },
+          "status_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "submitting",
+              "accepted",
+              "rejected",
+              "unknown"
+            ]
+          },
+          "delivery_state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              null,
+              "sent",
+              "delivered",
+              "read",
+              "failed"
+            ]
+          },
+          "provider_message_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          },
+          "failure_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/enterprise/v1/material": {
+      "post": {
+        "operationId": "fetchEphemeralMaterial",
+        "description": "Use-once reference; response must never be persisted or cached.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-WAE-Integration",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-WAE-Key-Version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-WAE-Event-Id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-WAE-Timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success; Cache-Control no-store, private",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EphemeralMaterial"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refused or retryable error"
+          },
+          "403": {
+            "description": "Refused or retryable error"
+          },
+          "404": {
+            "description": "Refused or retryable error"
+          },
+          "409": {
+            "description": "Refused or retryable error"
+          },
+          "410": {
+            "description": "Refused or retryable error"
+          },
+          "413": {
+            "description": "Refused or retryable error"
+          },
+          "422": {
+            "description": "Refused or retryable error"
+          },
+          "429": {
+            "description": "Refused or retryable error"
+          },
+          "503": {
+            "description": "Refused or retryable error"
+          }
+        }
+      }
+    },
+    "/api/enterprise/v1/status-events": {
+      "post": {
+        "operationId": "receiveStatusEvent",
+        "description": "ACK after durable dedupe/projection; older versions ignored.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-WAE-Integration",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-WAE-Key-Version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-WAE-Event-Id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-WAE-Timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success; Cache-Control no-store, private",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "processed",
+                        "duplicate"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refused or retryable error"
+          },
+          "403": {
+            "description": "Refused or retryable error"
+          },
+          "404": {
+            "description": "Refused or retryable error"
+          },
+          "409": {
+            "description": "Refused or retryable error"
+          },
+          "410": {
+            "description": "Refused or retryable error"
+          },
+          "413": {
+            "description": "Refused or retryable error"
+          },
+          "422": {
+            "description": "Refused or retryable error"
+          },
+          "429": {
+            "description": "Refused or retryable error"
+          },
+          "503": {
+            "description": "Refused or retryable error"
+          }
+        }
+      }
+    }
+  }
+}

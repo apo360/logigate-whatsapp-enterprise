@@ -1,5 +1,6 @@
 <?php
 
+use App\Application\Erp\PublishStatusEvents;
 use App\Application\Messaging\DispatchMessage;
 use App\Application\Messaging\ProcessInbox;
 use App\Application\Messaging\PublishOutbox;
@@ -14,3 +15,7 @@ Artisan::command('wae:inbox {--limit=100}', function (): void {
 Artisan::command('wae:recover-attempts', function (): void {
     $this->info('Suspensas: '.app(DispatchMessage::class)->recoverStalled());
 })->purpose('Marcar tentativas interrompidas como incertas, sem reenvio');
+
+Artisan::command('wae:erp-callbacks {--limit=100}', function (): void {
+    $this->info('Published: '.app(PublishStatusEvents::class)->publish((int) $this->option('limit')));
+})->purpose('Process ERP status outbox only in isolated simulated tests');

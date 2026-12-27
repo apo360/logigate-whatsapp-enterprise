@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.4.0 — 27/12/2026
+
+- API ERP restrita, idempotência de negócio e referências sem OTP no envelope.
+- Material efémero de uso único e transporte AUTHENTICATION/UTILITY exclusivamente simulado.
+- Owner/epoch, handoff sem fallback, callbacks assinados e rollback auditado.
+- Adapter ERP em worktree isolada, regressões dos dois projectos e ensaios por pipes sem rede.
+- ERP original e integração Meta actual preservados; sem activação real ou LOTE 05.
+
 ## 0.3.0 — 27/12/2026
 
 - Núcleo Meta exclusivamente simulado, catálogo versionado e criação idempotente de templates UTILITY.

@@ -12,3 +12,4 @@ CHANGELOG.md export-ignore
 
 # Preservar os bytes e os hashes do pacote de auditoria aprovado.
 docs/extraction/lote-00/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+integrations/aduaneiro/lote-04/*.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

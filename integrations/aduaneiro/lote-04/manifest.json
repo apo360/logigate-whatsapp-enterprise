@@ -1,0 +1,99 @@
+{
+  "lot": "04",
+  "source_erp_base": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+  "source_adapter_commit": "0f958ee6e6421f5c446e690d013d7b1ac6edda6f",
+  "source_branch": "codex/lote-04-erp-adapter",
+  "source_worktree": "C:\\Users\\USER\\Projetos\\logigate-erp-lote-04",
+  "original_erp_worktree_untouched": true,
+  "patch": "erp-adapter.patch",
+  "patch_sha256": "7f209a808b6b6f9388074a92b1cf90e17d75956985344c8cac5e7f5805649347",
+  "patch_apply_check": "passed against virtual index of ERP base; no worktree applied",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256_after": "cd3d20fe310cbe71c3f41cfeee2353b8988913d8b2040f20c2327fa0aeb90d73"
+    },
+    {
+      "path": "app/Application/Customer/Services/EnterprisePortalBridge.php",
+      "sha256_after": "dae481116c62d2f7508fcc221f87915955aa4439f462fe1801a162de817fccc7"
+    },
+    {
+      "path": "app/Application/Customer/Services/EnterpriseStatusProjection.php",
+      "sha256_after": "bea95ac119c1f171f1f8d262e1e3f5c7b40019bf16ef2c0d526fa5bcd629acf7"
+    },
+    {
+      "path": "app/Application/Customer/Services/PortalAccessNotificationService.php",
+      "sha256_after": "a96f58dc4c4b94bd09ec9c074e4d619241ee95ad20baa3e58be00a92c7d47dc8"
+    },
+    {
+      "path": "app/Http/Controllers/EnterprisePortalController.php",
+      "sha256_after": "ff12e670422f9d5d19fc9c74c0d1bf61b32ef176c84fab54ca7423b9f7a25b37"
+    },
+    {
+      "path": "app/Jobs/SendPortalAccessWhatsApp.php",
+      "sha256_after": "429254eeac28d6bb61cbd8719da2f1dfa338bc16681b0b7db3b58ffb6aaf4de4"
+    },
+    {
+      "path": "app/Models/EnterpriseTransportOwnership.php",
+      "sha256_after": "560d58f1097c42bb7498684c14fac039437417c390f06295c1876e93371a3627"
+    },
+    {
+      "path": "app/Support/EnterpriseBindings.php",
+      "sha256_after": "c94f9a364b9af4a9151c92a8ece9926b954af71ff8f01763f513f3173ff82ca7"
+    },
+    {
+      "path": "app/Support/EnterpriseSimulation.php",
+      "sha256_after": "adf98cffb44a1f3f69d94c5ec071cb409c330173cb90ea9d0a80e8e0208aba9e"
+    },
+    {
+      "path": "config/enterprise-whatsapp.php",
+      "sha256_after": "a51b6860c4bf83ec9c0d2770de7a4053a2034830ddd5fe51f710bab62a0921df"
+    },
+    {
+      "path": "database/migrations/2026_12_27_100500_create_enterprise_transport_ledger.php",
+      "sha256_after": "0bbfb6a5f1f416df49c588da4aa68baf0192104c0f6e7a1a12dc7eac2f9a4de5"
+    },
+    {
+      "path": "docs/enterprise-whatsapp-lote-04.md",
+      "sha256_after": "83a230352177887906c32e2fdb96ba5eedb9b87b61df633874b99a861c7f2b60"
+    },
+    {
+      "path": "routes/api.php",
+      "sha256_after": "c9b34638ff623ae0ecc26c7b1e2413b6c073ed27475d051a8939bfb8e5a3f0bb"
+    },
+    {
+      "path": "tests/Enterprise/Cases/AdapterTest.php",
+      "sha256_after": "f845d1876db67e1ade95d9edebf05e7a37c71f7fef98660ea523d162abb11772"
+    },
+    {
+      "path": "tests/Enterprise/IsolatedRuntime.php",
+      "sha256_after": "00cd997dd4db5e4893f908d66dfeba5ad59d9939e77d11c5f9158b7bf4b19ff0"
+    },
+    {
+      "path": "tests/Enterprise/bootstrap.php",
+      "sha256_after": "3b3e0f2d33cfb5f8e1284d318b8ef7deec76144a10d6608e0d2b043c7fdaa58b"
+    },
+    {
+      "path": "tests/Enterprise/phpunit.xml",
+      "sha256_after": "b2bf4e26c199815aeb3daea8ef50d3a36aaf45cc3377446f4d798d8264c0a0e2"
+    },
+    {
+      "path": "tests/Enterprise/wire-worker.php",
+      "sha256_after": "8c735169ed1856778d9b9d744cf6a2c8378cb6f75cfa3b265e64cb9f4e62c93a"
+    },
+    {
+      "path": "tests/TestCase.php",
+      "sha256_after": "4a5e6d34d9b447337dfc142c183c2f009425ac60fb3a77ad681a49028df925b8"
+    }
+  ],
+  "excluded_files": [
+    {
+      "path": "phpunit.xml",
+      "reason": "Sanitised only in isolated ERP commit; original credential removal diff must never be exported",
+      "replacement_action": "tools/lote-04/sanitise_erp_test_config.py --erp <isolated worktree> --confirm-isolated"
+    }
+  ],
+  "runtime_activation": false,
+  "meta_configuration_changes": false,
+  "real_sends": false
+}

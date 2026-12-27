@@ -3,6 +3,7 @@
 namespace App\Application\Messaging;
 
 use App\Models\ChannelAccount;
+use App\Models\ErpSubmission;
 use App\Models\MessageAttempt;
 use App\Models\MessageOutbox;
 use App\Models\MessageTemplate;
@@ -56,6 +57,7 @@ final class SubmitMessage
     public function retry(User $user, OutboundMessage $message): OutboundMessage
     {
         SimulationOnly::ensure();
+        abort_if(ErpSubmission::where('outbound_message_id', $message->id)->exists(), 409, 'erp_owns_retries');
         abort_unless(app(TenantContext::class)->permits($user, 'messages.submit'), 403);
 
         return DB::transaction(function () use ($message): OutboundMessage {

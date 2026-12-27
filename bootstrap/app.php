@@ -6,6 +6,7 @@ use App\Http\Middleware\RequireSecondFactor;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SensitiveResponseHeaders;
 use App\Http\Middleware\ValidateCentralSession;
+use App\Support\ErpErrorResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['central.session' => ValidateCentralSession::class, 'mfa' => RequireSecondFactor::class, 'tenant' => ResolveTenant::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(fn (Throwable $error, Request $request) => ErpErrorResponse::render($error, $request));
         $exceptions->dontFlash(['code', 'otp', 'token', 'access_token', 'app_secret', 'client_secret', 'code_verifier', 'mfa_secret', 'mfa_pending_secret', 'parameters', 'recipient', 'body', 'components', 'idempotency_key']);
         $exceptions->render(fn (IdentityRejected $error, Request $request) => $request->expectsJson()
             ? response()->json(['error' => 'identity_rejected'], 401)

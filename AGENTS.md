@@ -4,8 +4,8 @@ Comunicação e documentação em português de Angola; identificadores técnico
 
 ## Limites
 
-- Este repositório é independente do Logigate Aduaneiro. Não escrever no ERP nem copiar .env, credenciais, dados ou APP_KEY.
-- LOTES 01, 02 e 03 autorizados: fundação, identidade/MFA, empresas/RBAC, canais e núcleo de comunicação exclusivamente simulado. Não iniciar LOTE 04 ou activar transporte Meta real sem autorização.
+- Este repositório é independente do Logigate Aduaneiro. Não escrever na worktree original do ERP nem copiar .env, credenciais, dados ou APP_KEY. O adapter do LOTE 04 só pode ser alterado na worktree isolada aprovada.
+- LOTES 01 a 04 autorizados: fundação, identidade/MFA, empresas/RBAC, canais e núcleo de comunicação exclusivamente simulado. Não iniciar LOTE 05 ou activar transporte Meta real sem autorização.
 - Não enviar mensagens, criar templates, mudar apps/números/WABA/callbacks ou consultar configurações Meta sem autorização específica.
 - Não executar migrations ou testes sobre bases persistentes sem confirmar isolamento e escopo autorizado. A suite deste repositório só usa a ligação testing SQLite :memory: e recusa cache de configuração.
 - Não publicar, criar remoto ou fazer push sem autorização.
@@ -26,3 +26,7 @@ Consultar ADR-002 e docs/progress/LOTE-02.md. Identidade central só com credenc
 ## Estado LOTE 03
 
 Consultar ADR-003 e docs/progress/LOTE-03.md. SimulationOnly exige testing e SQLite :memory: exclusivo, mesmo com HTTP geral activo. Não remover este bloqueio. Jobs/outbox só transportam IDs; tentativas incertas não são reenviadas. Manter snapshots, credenciais históricas e recibos. OTP/ERP permanecem fora deste módulo até ao LOTE 04.
+
+## Estado LOTE 04
+
+Consultar ADR-004 e docs/progress/LOTE-04.md. OTP continua no ERP; só referências persistem no Enterprise. Não remover os guards de memória/simulação. Owner/epoch são por tentativa e não mudam com flags. Não repetir provider unknown nem usar fallback legado. Preservar estados/callbacks e bindings históricos; patch ERP nunca inclui a antiga configuração de testes com credencial literal.
