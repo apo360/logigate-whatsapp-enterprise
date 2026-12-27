@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(fn (Throwable $error, Request $request) => ErpErrorResponse::render($error, $request));
-        $exceptions->dontFlash(['code', 'otp', 'token', 'access_token', 'app_secret', 'client_secret', 'code_verifier', 'mfa_secret', 'mfa_pending_secret', 'parameters', 'recipient', 'body', 'components', 'idempotency_key']);
+        $exceptions->dontFlash(['code', 'otp', 'token', 'access_token', 'app_secret', 'client_secret', 'code_verifier', 'mfa_secret', 'mfa_pending_secret', 'parameters', 'recipient', 'body', 'components', 'idempotency_key', 'draft', 'note', 'name', 'phone', 'subject', 'title', 'secret', 'definition']);
         $exceptions->render(fn (IdentityRejected $error, Request $request) => $request->expectsJson()
             ? response()->json(['error' => 'identity_rejected'], 401)
             : response()->view('auth.identity-error', ['message' => $error->getMessage()], 401));

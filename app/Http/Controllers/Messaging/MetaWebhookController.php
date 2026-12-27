@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Messaging;
 
+use App\Application\Inbox\InboundMessages;
 use App\Models\MetaInboxEvent;
 use App\Models\ProviderApplication;
 use App\Support\SimulationOnly;
@@ -38,6 +39,7 @@ final class MetaWebhookController
         }
         abort_unless(is_array($body) && ($body['object'] ?? null) === 'whatsapp_business_account' && is_array($body['entry'] ?? null) && count($body['entry']) <= 100, 422, 'invalid_envelope');
         $events = [];
+        $inbound = [];
         foreach ($body['entry'] as $entry) {
             abort_unless(is_array($entry) && $this->numericId($entry['id'] ?? null) && is_array($entry['changes'] ?? null) && count($entry['changes']) <= 100, 422, 'invalid_entry');
             foreach ($entry['changes'] as $change) {
@@ -47,7 +49,18 @@ final class MetaWebhookController
                 }
                 $value = $change['value'] ?? null;
                 abort_unless(is_array($value), 422, 'invalid_value');
-                // Mensagens recebidas/conteúdo do cliente pertencem ao LOTE 05 e não são guardados aqui.
+                if (isset($value['messages']) && is_array($value['messages'])) {
+                    abort_if(count($value['messages']) > 100, 422, 'too_many_inbound_messages');
+                    $incomingPhone = $value['metadata']['phone_number_id'] ?? null;
+                    if ($this->numericId($incomingPhone)) {
+                        foreach ($value['messages'] as $message) {
+                            if (is_array($message)) {
+                                $inbound[] = app(InboundMessages::class)->prepare((string) $entry['id'], (string) $incomingPhone, $message);
+                            }
+                        }
+                    }
+                    abort_if(count($inbound) > 100, 422, 'too_many_inbound_messages');
+                }
                 if (! array_key_exists('statuses', $value)) {
                     continue;
                 }
@@ -62,7 +75,10 @@ final class MetaWebhookController
             }
         }
         try {
-            DB::transaction(function () use ($events, $app): void {
+            DB::transaction(function () use ($events, $app, $inbound): void {
+                foreach ($inbound as $message) {
+                    app(InboundMessages::class)->store($app->id, $message);
+                }
                 foreach ($events as $event) {
                     MetaInboxEvent::firstOrCreate(['provider_application_id' => $app->id, 'event_hash' => hash('sha256', json_encode($event, JSON_THROW_ON_ERROR))], ['event' => $event, 'provider_id_hash' => hash('sha256', $event['wamid']), 'state' => 'received']);
                 }

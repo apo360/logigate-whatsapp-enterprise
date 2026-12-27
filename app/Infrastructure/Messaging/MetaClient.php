@@ -49,6 +49,19 @@ final class MetaClient implements MessagingProvider, TemplateProvider
         }
     }
 
+    public function sendText(string $phoneId, string $version, #[\SensitiveParameter] string $token, #[\SensitiveParameter] string $recipient, #[\SensitiveParameter] string $body): ProviderResult
+    {
+        SimulationOnly::ensure();
+        try {
+            $r = $this->request('post', $phoneId.'/messages', $version, $token, ['messaging_product' => 'whatsapp', 'to' => $recipient, 'type' => 'text', 'text' => ['body' => $body, 'preview_url' => false]]);
+            $id = $r->json('messages.0.id');
+
+            return $r->successful() && is_string($id) && strlen($id) > 0 && strlen($id) <= 512 ? new ProviderResult('accepted', $id) : new ProviderResult($r->clientError() ? 'rejected' : 'unknown', errorCode: 'provider_response');
+        } catch (ConnectionException) {
+            return new ProviderResult('unknown', errorCode: 'transport_uncertain');
+        }
+    }
+
     /** @param array<string,mixed> $data
      * @return array{state:string,data:array<string,mixed>} */
     public function templates(string $method, string $waba, string $version, #[\SensitiveParameter] string $token, array $data): array

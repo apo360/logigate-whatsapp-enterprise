@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.8.0 — 27/12/2026
+
+- LOTES 05–08 autorizados em conjunto: inbox privada, atendimento/SLA, CRM e campanhas/fluxos declarativos.
+- Grants por canal/departamento, histórico/anexos cifrados, outboxes idempotentes e polling autenticado.
+- Consentimentos, aprovação independente, limites de frequência e reservas de custo estimado.
+- Pausa/retoma de fluxos, agendas persistidas e webhooks assinados exclusivamente simulados.
+- 79 testes novos; ERP/Meta actual preservados; sem transporte real, publicação ou LOTE 09.
+
 ## 0.4.0 — 27/12/2026
 
 - API ERP restrita, idempotência de negócio e referências sem OTP no envelope.

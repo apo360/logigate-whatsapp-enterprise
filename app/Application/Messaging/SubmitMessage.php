@@ -2,6 +2,9 @@
 
 namespace App\Application\Messaging;
 
+use App\Application\Inbox\ChannelAccess;
+use App\Models\AutomationStep;
+use App\Models\CampaignRecipient;
 use App\Models\ChannelAccount;
 use App\Models\ErpSubmission;
 use App\Models\MessageAttempt;
@@ -41,6 +44,7 @@ final class SubmitMessage
                 return $existing;
             }
             $channel = ChannelAccount::where('public_id', $data['channel'])->firstOrFail();
+            app(ChannelAccess::class)->assert($user, $channel->id);
             $template = MessageTemplate::where('public_id', $data['template'])->where('business_account_id', $channel->business_account_id)->lockForUpdate()->firstOrFail();
             $version = $this->templates->sendable($template);
             $this->templates->validateParameters($version, $data['parameters']);
@@ -57,6 +61,7 @@ final class SubmitMessage
     public function retry(User $user, OutboundMessage $message): OutboundMessage
     {
         SimulationOnly::ensure();
+        abort_if(CampaignRecipient::where('outbound_message_id', $message->id)->exists() || AutomationStep::where('outbound_message_id', $message->id)->exists(), 409, 'workflow_owns_retries');
         abort_if(ErpSubmission::where('outbound_message_id', $message->id)->exists(), 409, 'erp_owns_retries');
         abort_unless(app(TenantContext::class)->permits($user, 'messages.submit'), 403);
 

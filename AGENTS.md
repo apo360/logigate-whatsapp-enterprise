@@ -5,7 +5,7 @@ Comunicação e documentação em português de Angola; identificadores técnico
 ## Limites
 
 - Este repositório é independente do Logigate Aduaneiro. Não escrever na worktree original do ERP nem copiar .env, credenciais, dados ou APP_KEY. O adapter do LOTE 04 só pode ser alterado na worktree isolada aprovada.
-- LOTES 01 a 04 autorizados: fundação, identidade/MFA, empresas/RBAC, canais e núcleo de comunicação exclusivamente simulado. Não iniciar LOTE 05 ou activar transporte Meta real sem autorização.
+- LOTES 01 a 08 autorizados: fundação, identidade/MFA, empresas/RBAC, canais, integração ERP isolada, inbox, atendimento, CRM, automações e campanhas. Comunicação exclusivamente simulada. Não iniciar LOTE 09 nem activar transporte Meta real sem autorização.
 - Não enviar mensagens, criar templates, mudar apps/números/WABA/callbacks ou consultar configurações Meta sem autorização específica.
 - Não executar migrations ou testes sobre bases persistentes sem confirmar isolamento e escopo autorizado. A suite deste repositório só usa a ligação testing SQLite :memory: e recusa cache de configuração.
 - Não publicar, criar remoto ou fazer push sem autorização.
@@ -30,3 +30,7 @@ Consultar ADR-003 e docs/progress/LOTE-03.md. SimulationOnly exige testing e SQL
 ## Estado LOTE 04
 
 Consultar ADR-004 e docs/progress/LOTE-04.md. OTP continua no ERP; só referências persistem no Enterprise. Não remover os guards de memória/simulação. Owner/epoch são por tentativa e não mudam com flags. Não repetir provider unknown nem usar fallback legado. Preservar estados/callbacks e bindings históricos; patch ERP nunca inclui a antiga configuração de testes com credencial literal.
+
+## Estado LOTES 05–08
+
+Consultar os relatórios LOTE-05.md a LOTE-08.md em docs/progress e docs/operations/lotes-05-08.md. Acesso inclui canal e departamento, além do tenant. Inbox por polling autenticado; anexos privados cifrados. Campanhas exigem aprovação independente e consentimento fixado; rever novamente antes do transporte. Não repetir mensagens unknown nem contornar a gestão de retries por ERP/campanha/fluxo. Fluxos declarativos, sem código ou destinos arbitrários. Todos os processadores continuam exclusivamente em memória e com HTTP simulado; nenhum scheduler/worker operacional é iniciado.

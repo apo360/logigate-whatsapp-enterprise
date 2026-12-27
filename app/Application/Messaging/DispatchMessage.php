@@ -2,9 +2,14 @@
 
 namespace App\Application\Messaging;
 
+use App\Application\Automation\RunFlows;
+use App\Application\Campaigns\Campaigns;
 use App\Application\Erp\DeliverNotification;
+use App\Application\Inbox\ChannelAccess;
 use App\Domain\Messaging\MessagingProvider;
 use App\Domain\Messaging\ProviderResult;
+use App\Models\AutomationStep;
+use App\Models\CampaignRecipient;
 use App\Models\ChannelAccount;
 use App\Models\ChannelConnection;
 use App\Models\ChannelCredential;
@@ -44,7 +49,15 @@ final class DispatchMessage
                 $version = TemplateVersion::findOrFail($attempt->template_version_id);
                 $template = MessageTemplate::whereKey($version->message_template_id)->lockForUpdate()->firstOrFail();
                 $actor = User::find($message->submitted_by);
-                $valid = $actor !== null && app(TenantContext::class)->permits($actor, 'messages.submit') && Tenant::whereKey($message->tenant_id)->where('is_active', true)->exists() && $channel->state !== 'disabled' && ! $credential->revoked_at && (! $credential->expires_at || $credential->expires_at->isFuture()) && $template->revision === $version->revision && $version->status === 'APPROVED';
+                $valid = $actor !== null && app(ChannelAccess::class)->allows($actor, $channel->id) && app(TenantContext::class)->permits($actor, 'messages.submit') && Tenant::whereKey($message->tenant_id)->where('is_active', true)->exists() && $channel->state !== 'disabled' && ! $credential->revoked_at && (! $credential->expires_at || $credential->expires_at->isFuture()) && $template->revision === $version->revision && $version->status === 'APPROVED';
+                $campaignRecipient = CampaignRecipient::where('outbound_message_id', $message->id)->first();
+                if ($campaignRecipient && ! app(Campaigns::class)->allowed($campaignRecipient)) {
+                    $valid = false;
+                }
+                $automationStep = AutomationStep::where('outbound_message_id', $message->id)->first();
+                if ($automationStep && ! app(RunFlows::class)->allowed($automationStep, $message)) {
+                    $valid = false;
+                }
                 if (! $valid) {
                     $attempt->update(['state' => 'rejected', 'error_code' => 'preflight_rejected', 'completed_at' => now()]);
                     $message->update(['state' => 'rejected']);

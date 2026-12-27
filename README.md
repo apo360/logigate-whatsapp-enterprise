@@ -1,12 +1,12 @@
 # Logigate WhatsApp Enterprise
 
-Produto autónomo com os LOTES 01 a 04 implementados e validados localmente. Laravel 12, PHP 8.4.1+, Livewire 3, Blade, Tailwind 3 e Spatie Permission. O ERP e a integração Meta existentes não foram alterados.
+Produto autónomo com os LOTES 01 a 08 implementados e validados localmente. Laravel 12, PHP 8.4.1+, Livewire 3, Blade, Tailwind 3 e Spatie Permission. O ERP e a integração Meta existentes não foram alterados.
 
 ## Estado
 
 Disponíveis: fundação modular, identidade central preparada, MFA, empresas/memberships, permissões por tenant e gestão local de contas/números/credenciais cifradas. A integração central é testada com mocks e está desactivada por omissão, à espera de credenciais exclusivas. O vínculo inicial a empresas tem provisionamento manual verificado, sem directório central inventado.
 
-O núcleo Meta está implementado exclusivamente para testes isolados: templates, submissão idempotente, fila/outbox/inbox e estados. Há API/adapter ERP exclusivamente simulados, preparados numa worktree separada, sem aplicação ao ERP original. Não há envios reais ou caixa de entrada de clientes. Não é uma release pronta para produção. Ver o [relatório LOTE 04](docs/progress/LOTE-04.md) e a [operação](docs/operations/lote-04.md).
+O núcleo Meta está implementado exclusivamente para testes isolados: templates, submissão idempotente, fila/outbox/inbox e estados. Há API/adapter ERP exclusivamente simulados, preparados numa worktree separada, sem aplicação ao ERP original. Inbox, atendimento multioperador, CRM, fluxos e campanhas estão implementados para simulação isolada. Não há envios reais ou caixa de clientes activada. Não é uma release pronta para produção. Ver os [relatórios 05–08](docs/progress/LOTE-08.md), a [operação 05–08](docs/operations/lotes-05-08.md) e o [relatório LOTE 04](docs/progress/LOTE-04.md) e a [operação](docs/operations/lote-04.md).
 
 ## Preparação local
 

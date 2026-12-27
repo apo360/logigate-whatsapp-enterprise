@@ -2,7 +2,9 @@
 
 namespace App\Application\Messaging;
 
+use App\Application\Inbox\ReplyReceipts;
 use App\Models\ChannelConnection;
+use App\Models\ConversationReply;
 use App\Models\MessageAttempt;
 use App\Models\MessageReceipt;
 use App\Models\MetaInboxEvent;
@@ -32,6 +34,14 @@ final class ProcessInbox
         }
     }
 
+    public function reconcileReply(ConversationReply $reply): void
+    {
+        $c = ChannelConnection::findOrFail($reply->channel_connection_id);
+        foreach (MetaInboxEvent::where('provider_application_id', $c->provider_application_id)->where('provider_id_hash', $reply->provider_id_hash)->whereIn('state', ['received', 'waiting'])->pluck('id') as $id) {
+            $this->process($id);
+        }
+    }
+
     public function process(int $id): bool
     {
         SimulationOnly::ensure();
@@ -42,6 +52,16 @@ final class ProcessInbox
         $data = $event->event;
         $connections = ChannelConnection::withoutGlobalScopes()->where('provider_application_id', $event->provider_application_id)->where('waba_id', $data['waba'])->where('phone_id', $data['phone'])->pluck('id');
         $attempts = MessageAttempt::withoutGlobalScopes()->whereIn('channel_connection_id', $connections)->where('provider_id_hash', hash('sha256', $data['wamid']))->get()->filter(fn (MessageAttempt $a): bool => $a->provider_id === $data['wamid']);
+        $replies = ConversationReply::withoutGlobalScopes()->whereIn('channel_connection_id', $connections)->where('provider_id_hash', hash('sha256', $data['wamid']))->get()->filter(fn ($r) => $r->provider_id === $data['wamid']);
+        if ($replies->count() > 0) {
+            if ($replies->count() !== 1 || $attempts->count() > 0) {
+                $event->update(['state' => 'quarantined', 'reason' => 'ambiguous_provider_id']);
+
+                return false;
+            }
+
+return app(ReplyReceipts::class)->apply($event, $replies->first());
+        }
         if ($attempts->count() !== 1) {
             MetaInboxEvent::whereKey($event->id)->whereIn('state', ['received', 'waiting'])->update(['state' => $attempts->count() > 1 ? 'quarantined' : 'waiting', 'reason' => $attempts->count() > 1 ? 'ambiguous_provider_id' : 'attempt_not_known', 'next_attempt_at' => now()->addSeconds(30)]);
 

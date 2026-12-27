@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Application\Campaigns\Campaigns;
 use App\Application\Erp\StatusEvents;
 use App\Models\ErpSubmission;
 use App\Models\OutboundMessage;
@@ -21,6 +22,7 @@ final class OutboundMessageObserver
     {
         if ($message->wasChanged(['state', 'delivery_state'])) {
             app(StatusEvents::class)->record($message);
+            app(Campaigns::class)->project($message);
         }
     }
 }

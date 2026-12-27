@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Messaging;
 
+use App\Application\Inbox\ChannelAccess;
 use App\Application\Messaging\SubmitMessage;
 use App\Application\Messaging\Templates;
 use App\Models\ChannelAccount;
@@ -20,7 +21,7 @@ final class WorkspaceMessagingController
         Gate::authorize('messages.view');
         Gate::authorize('templates.view');
 
-        return view('messaging.index', ['messages' => OutboundMessage::latest('id')->limit(50)->get(), 'templates' => MessageTemplate::orderBy('name')->get(), 'versions' => TemplateVersion::get()->keyBy(fn (TemplateVersion $v): string => $v->message_template_id.':'.$v->revision), 'channels' => ChannelAccount::get()]);
+        return view('messaging.index', ['messages' => OutboundMessage::whereIn('channel_account_id', app(ChannelAccess::class)->ids(auth()->user()))->latest('id')->limit(50)->get(), 'templates' => MessageTemplate::orderBy('name')->get(), 'versions' => TemplateVersion::get()->keyBy(fn (TemplateVersion $v): string => $v->message_template_id.':'.$v->revision), 'channels' => ChannelAccount::get()]);
     }
 
     public function submit(Request $request, SubmitMessage $submit): JsonResponse

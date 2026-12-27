@@ -5,11 +5,16 @@ namespace App\Providers;
 use App\Application\Organization\PermissionCatalog;
 use App\Domain\Erp\MaterialProvider;
 use App\Domain\Identity\CentralIdentityProvider;
+use App\Domain\Inbox\MediaProvider;
 use App\Domain\Messaging\MessagingProvider;
 use App\Domain\Messaging\TemplateProvider;
 use App\Domain\System\SystemStatus;
+use App\Http\Middleware\RequireSecondFactor;
+use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\ValidateCentralSession;
 use App\Infrastructure\Erp\HttpMaterialProvider;
 use App\Infrastructure\Identity\HongaIdentityProvider;
+use App\Infrastructure\Inbox\MetaMediaProvider;
 use App\Infrastructure\Messaging\MetaClient;
 use App\Models\BusinessAccount;
 use App\Models\ChannelAccount;
@@ -18,6 +23,7 @@ use App\Models\User;
 use App\Observers\OutboundMessageObserver;
 use App\Policies\BusinessAccountPolicy;
 use App\Policies\ChannelAccountPolicy;
+use App\Support\AutomationContext;
 use App\Support\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -25,6 +31,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
             name: (string) config('app.name'), version: (string) config('platform.version'), stage: (string) config('platform.stage'),
         ));
         $this->app->scoped(TenantContext::class);
+        $this->app->scoped(AutomationContext::class);
+        $this->app->bind(MediaProvider::class, MetaMediaProvider::class);
         $this->app->bind(MaterialProvider::class, HttpMaterialProvider::class);
         $this->app->bind(MessagingProvider::class, MetaClient::class);
         $this->app->bind(TemplateProvider::class, MetaClient::class);
@@ -42,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Livewire::addPersistentMiddleware([ValidateCentralSession::class, RequireSecondFactor::class, ResolveTenant::class]);
         OutboundMessage::observe(OutboundMessageObserver::class);
         if (! config('platform.outbound_http_enabled', false)) {
             Http::preventStrayRequests();
