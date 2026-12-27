@@ -9,8 +9,8 @@ use App\Domain\Inbox\MediaProvider;
 use App\Domain\Messaging\MessagingProvider;
 use App\Domain\Messaging\TemplateProvider;
 use App\Domain\System\SystemStatus;
+use App\Http\Middleware\LivewireWorkspace;
 use App\Http\Middleware\RequireSecondFactor;
-use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\ValidateCentralSession;
 use App\Infrastructure\Erp\HttpMaterialProvider;
 use App\Infrastructure\Identity\HongaIdentityProvider;
@@ -30,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 
@@ -51,7 +52,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Livewire::addPersistentMiddleware([ValidateCentralSession::class, RequireSecondFactor::class, ResolveTenant::class]);
+        Livewire::setUpdateRoute(fn ($handle) => Route::post('/livewire/update', $handle)->middleware(['web', LivewireWorkspace::class]));
+        Livewire::addPersistentMiddleware([ValidateCentralSession::class, RequireSecondFactor::class]);
         OutboundMessage::observe(OutboundMessageObserver::class);
         if (! config('platform.outbound_http_enabled', false)) {
             Http::preventStrayRequests();

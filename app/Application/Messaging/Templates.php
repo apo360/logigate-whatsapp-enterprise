@@ -25,7 +25,7 @@ final class Templates
         abort_if($cursor !== null && (strlen($cursor) > 1024 || preg_match('/[\x00-\x1f]/', $cursor)), 422, 'invalid_cursor');
         $connection = $this->connections->current($channel);
         $result = $this->provider->templates('get', $connection->waba_id, $connection->graph_version, ChannelCredential::findOrFail($connection->channel_credential_id)->access_token,
-            array_filter(['limit' => 50, 'fields' => 'id,name,language,category,status,components', 'after' => $cursor], fn ($v) => $v !== null));
+            array_filter(['limit' => 50, 'fields' => 'id,name,language,category,status,components,rejected_reason', 'after' => $cursor], fn ($v) => $v !== null));
         abort_unless($result['state'] === 'accepted', 503, 'template_sync_unavailable');
         $data = $result['data'];
         $rows = $data['data'] ?? null;
@@ -59,11 +59,16 @@ final class Templates
         $data = Validator::make($input, [
             'name' => ['required', 'regex:/^[a-z][a-z0-9_]{0,127}$/D'], 'language' => ['required', 'regex:/^[a-z]{2,3}(?:_[A-Z]{2})?$/D'],
             'body' => ['required', 'string', 'max:1024'],
+            'category' => ['sometimes', 'in:UTILITY,MARKETING'], 'examples' => ['sometimes', 'array', 'list', 'max:20'], 'examples.*' => ['required', 'string', 'max:256'],
         ])->validate();
         $connection = $this->connections->current($channel);
-        $payload = ['name' => $data['name'], 'language' => $data['language'], 'category' => 'UTILITY', 'components' => [['type' => 'BODY', 'text' => $data['body']]]];
-        // Templates sem parâmetros na criação; exemplos e outras categorias pertencem a extensões futuras.
-        abort_if(str_contains($data['body'], '{{'), 422, 'template_examples_required');
+        $payload = ['name' => $data['name'], 'language' => $data['language'], 'category' => $data['category'] ?? 'UTILITY', 'components' => [['type' => 'BODY', 'text' => $data['body']]]];
+        $examples = $data['examples'] ?? [];
+        abort_if(str_contains($data['body'], '{{') && $examples === [], 422, 'template_examples_required');
+        $this->validateParameters(new TemplateVersion(['components' => $payload['components']]), $examples);
+        if ($examples !== []) {
+            $payload['components'][0]['example'] = ['body_text' => [$examples]];
+        }
         $fingerprint = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
         $operation = DB::transaction(function () use ($channel, $connection, $data, $fingerprint): TemplateOperation {
             BusinessAccount::whereKey($channel->business_account_id)->lockForUpdate()->firstOrFail();
@@ -97,9 +102,9 @@ final class Templates
         abort_if(Validator::make($row, [
             'id' => ['required', 'regex:/^[0-9]{1,64}$/D'], 'name' => ['required', 'regex:/^[a-z][a-z0-9_]{0,127}$/D'],
             'language' => ['required', 'regex:/^[a-z]{2,3}(?:_[A-Z]{2})?$/D'], 'category' => ['required', 'in:UTILITY,MARKETING,AUTHENTICATION'],
-            'status' => ['required', 'string', 'max:32', 'regex:/^[A-Z_]+$/D'], 'components' => ['required', 'array', 'max:20'],
+            'status' => ['required', 'string', 'max:32', 'regex:/^[A-Z_]+$/D'], 'components' => ['required', 'array', 'max:20'], 'rejected_reason' => ['nullable', 'string', 'max:1000'],
         ])->fails(), 502, 'invalid_template');
-        $result = array_intersect_key($row, array_flip(['id', 'name', 'language', 'category', 'status', 'components']));
+        $result = array_intersect_key($row, array_flip(['id', 'name', 'language', 'category', 'status', 'components', 'rejected_reason']));
         $result['id'] = (string) $result['id'];
         abort_if(strlen(json_encode($result, JSON_THROW_ON_ERROR)) > 32768, 502, 'template_too_large');
 
@@ -117,7 +122,7 @@ final class Templates
         }
         $template->increment('revision');
         $template->refresh();
-        TemplateVersion::create(['message_template_id' => $template->id, 'revision' => $template->revision, 'external_id' => $row['id'], 'category' => $row['category'], 'status' => $row['status'], 'components' => $row['components'], 'definition_hash' => $hash]);
+        TemplateVersion::create(['message_template_id' => $template->id, 'revision' => $template->revision, 'external_id' => $row['id'], 'category' => $row['category'], 'status' => $row['status'], 'components' => $row['components'], 'definition_hash' => $hash, 'rejection_reason' => $row['rejected_reason'] ?? null]);
     }
 
     public function sendable(MessageTemplate $template): TemplateVersion

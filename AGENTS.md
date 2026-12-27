@@ -34,3 +34,7 @@ Consultar ADR-004 e docs/progress/LOTE-04.md. OTP continua no ERP; só referênc
 ## Estado LOTES 05–08
 
 Consultar os relatórios LOTE-05.md a LOTE-08.md em docs/progress e docs/operations/lotes-05-08.md. Acesso inclui canal e departamento, além do tenant. Inbox por polling autenticado; anexos privados cifrados. Campanhas exigem aprovação independente e consentimento fixado; rever novamente antes do transporte. Não repetir mensagens unknown nem contornar a gestão de retries por ERP/campanha/fluxo. Fluxos declarativos, sem código ou destinos arbitrários. Todos os processadores continuam exclusivamente em memória e com HTTP simulado; nenhum scheduler/worker operacional é iniciado.
+
+## Interfaces M01–M04 e ensaios Meta
+
+Autorizados construção e testes das interfaces e preparação de dois percursos para whatsapp_business_management/whatsapp_business_messaging. Não equivale a autorização de transporte/submissão real. O harness tools/interface-demo só usa bootstrap de testes, loopback e dados fictícios em memória; nunca registar o seu login/fixture como rota do produto. Preservar middleware LivewireWorkspace, que envolve o pedido inteiro e limpa o contexto, e as regressões HTTP de revogação. Vídeos ENSAIO não são prova real para App Review; ver docs/meta/APP-REVIEW-ROTEIROS.md. Imagens de referência não recebidas nesta entrega.

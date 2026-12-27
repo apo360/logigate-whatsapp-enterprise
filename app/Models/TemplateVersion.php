@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $category
  * @property string $status
  * @property list<array<string,mixed>> $components
+ * @property ?string $rejection_reason
  * @property string $definition_hash
  */
 class TemplateVersion extends Model
@@ -23,7 +24,7 @@ class TemplateVersion extends Model
 
     protected $table = 'template_versions';
 
-    protected $fillable = ['message_template_id', 'revision', 'external_id', 'category', 'status', 'components', 'definition_hash'];
+    protected $fillable = ['message_template_id', 'revision', 'external_id', 'category', 'status', 'components', 'definition_hash', 'rejection_reason'];
 
     protected $hidden = [];
 

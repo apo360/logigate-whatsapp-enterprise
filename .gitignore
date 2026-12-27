@@ -30,3 +30,7 @@ yarn-error.log
 /storage/framework/phpstan/
 /storage/framework/testing/
 /public/build/
+
+/storage/framework/browser-report/
+/storage/framework/browser-results/
+/storage/app/ui-evidence/

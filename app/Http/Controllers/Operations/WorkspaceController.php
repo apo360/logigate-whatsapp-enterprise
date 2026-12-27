@@ -102,12 +102,17 @@ final class WorkspaceController
         $contacts = $q->orderByDesc('id')->limit(100)->get();
         $ids = app(ContactAccess::class)->query($r->user())->select('id');
 
-        return view('operations.crm', ['contacts' => $contacts, 'pipelines' => CrmPipeline::get(), 'stages' => CrmStage::orderBy('position')->get(), 'opportunities' => CrmOpportunity::whereIn('contact_id', $ids)->latest('id')->limit(100)->get(), 'leads' => CrmLead::whereIn('contact_id', $ids)->latest('id')->limit(100)->get(), 'activities' => CrmActivity::whereIn('contact_id', $ids)->orderBy('due_at')->limit(100)->get(), 'companies' => CrmCompany::get()]);
+        return view('operations.crm', ['contacts' => $contacts, 'pipelines' => CrmPipeline::get(), 'stages' => CrmStage::orderBy('position')->get(), 'opportunities' => CrmOpportunity::whereIn('contact_id', $ids)->latest('id')->limit(100)->get(), 'leads' => CrmLead::whereIn('contact_id', $ids)->latest('id')->limit(100)->get(), 'activities' => CrmActivity::whereIn('contact_id', $ids)->orderBy('due_at')->limit(100)->get(), 'companies' => CrmCompany::get(), 'segments' => ContactSegment::get()]);
     }
 
     public function contact(Request $r, Crm $s): JsonResponse|RedirectResponse
     {
-        $c = $s->contact($r->user(), ['tags' => [], ...$r->all()], $r->input('id'));
+        $data = ['tags' => [], ...$r->all()];
+        if ($r->has('tag_list')) {
+            $r->validate(['tag_list' => 'nullable|string|max:659']);
+            $data['tags'] = array_values(array_filter(array_map('trim', explode(',', $r->input('tag_list') ?? '')), fn ($tag) => $tag !== ''));
+        }
+        $c = $s->contact($r->user(), $data, $r->input('id'));
 
         return $this->done($r, ['id' => $c->public_id]);
     }
@@ -280,6 +285,6 @@ final class WorkspaceController
     /** @param array<string,mixed> $data */
     private function done(Request $r, array $data = []): JsonResponse|RedirectResponse
     {
-        return $r->expectsJson() ? response()->json(['status' => 'ok', ...$data]) : back()->with('status','Alteração gravada.');
+        return $r->expectsJson() ? response()->json(['status' => 'ok', ...$data]) : back()->with('status', 'Alteração gravada.');
     }
 }

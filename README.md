@@ -31,3 +31,7 @@ SQLite serve o desenvolvimento inicial e o isolamento dos testes; MySQL é o alv
 HTTP de saída pelo cliente Laravel é bloqueado por omissão; email usa array, fila null e broadcasting null. Esta protecção não é uma firewall do sistema operativo. O adapter Meta exige testes com SQLite :memory: isolado e Http::fake; não existe modo real activável por configuração. Os comandos de fila/inbox não são agendados. Não activar OUTBOUND_HTTP_ENABLED sem autorização específica.
 
 Ver [relatório do LOTE 01](docs/progress/LOTE-01.md), [decisões](docs/decisions/ADR-001-foundation.md), [operação](docs/operations/local-development.md), [roadmap](ROADMAP.md) e [segurança](SECURITY.md). Laravel 12 recebe correcções de segurança até 24/02/2027 segundo a fonte oficial consultada; planear actualização antes do lançamento. A escolha da app Meta, o contrato central e a estratégia de transporte OTP continuam pendentes dos lotes próprios.
+
+## Interfaces e demonstração M01–M04
+
+Nova navegação, contas, inbox, CRM e biblioteca de templates: [estado/testes](docs/progress/INTERFACES-M01-M04.md). O harness de [demonstração local](docs/operations/interface-demo.md) abre fixtures em memória sem ligar à Meta. `npm run test:ui` executa os oito percursos Chromium; `npm run record:ui` grava dois ensaios. Os [roteiros de App Review](docs/meta/APP-REVIEW-ROTEIROS.md) distinguem ensaio de evidência final. Não existe activação real nem submissão Meta nesta entrega.

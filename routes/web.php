@@ -56,6 +56,7 @@ Route::middleware(['auth', 'central.session'])->group(function (): void {
             Route::post('/automations/{flow}/state', [WorkspaceController::class, 'flowState']);
             Route::post('/automations/{flow}/start', [WorkspaceController::class, 'startFlow']);
             Route::post('/quick-replies', [WorkspaceController::class, 'quickReply']);
+            Route::view('/templates', 'operations.templates')->middleware('can:templates.view')->name('templates.index');
             Route::get('/communication', [WorkspaceMessagingController::class, 'index'])->name('communication.index');
             Route::post('/messages', [WorkspaceMessagingController::class, 'submit']);
             Route::post('/messages/{message}/retry', [WorkspaceMessagingController::class, 'retry']);

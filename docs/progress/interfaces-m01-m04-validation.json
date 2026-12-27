@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-27",
+  "timezone": "Africa/Luanda",
+  "objective": "Build and test M01-M04 interfaces and rehearse two Meta App Review permissions",
+  "branch": "codex/interfaces-meta-review",
+  "base": "29e2fee2c460f59d71723b358ecbf34b4189e7f9",
+  "status": "local_ui_validated_and_rehearsals_recorded_no_meta_submission",
+  "confirmed_permissions": [
+    "whatsapp_business_management",
+    "whatsapp_business_messaging"
+  ],
+  "reference_images_received": false,
+  "checks": {
+    "composer_validate_strict": "passed",
+    "composer_check": "passed",
+    "pint": "passed",
+    "phpstan": {
+      "level": 6,
+      "app_files": 139,
+      "errors": 0
+    },
+    "phpunit": {
+      "tests": 251,
+      "assertions": 2170,
+      "new_tests": 13,
+      "failures": 0,
+      "errors": 0
+    },
+    "browser": {
+      "engine": "Chromium",
+      "playwright": "1.66.1",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "retries": 0,
+      "desktop": "1440x1000",
+      "mobile": "390x844",
+      "reference_image_matching_certified": false,
+      "wcag_full_audit": false
+    },
+    "npm_ci": "passed",
+    "vite_build": "passed",
+    "blade": "compiled and cleared",
+    "composer_advisories": 0,
+    "npm_vulnerabilities": 0,
+    "git_diff_check": "passed"
+  },
+  "erp_integration_regression": {
+    "scenarios": [
+      {
+        "scenario": "outage_same_key_early_receipt_rollback_old_callbacks",
+        "passed": true,
+        "meta_http": "intercepted once",
+        "persistent_otp": false
+      },
+      {
+        "scenario": "otp_consumed_in_erp_before_material_pull",
+        "passed": true,
+        "meta_http": "none"
+      },
+      {
+        "scenario": "provider_unknown_never_retried_or_fallen_back",
+        "passed": true,
+        "meta_http": "intercepted once"
+      }
+    ],
+    "actual_network_requests": 0,
+    "test_databases": "SQLite :memory: in each PHP process",
+    "processes_stopped": true
+  },
+  "preservation": {
+    "original_erp_head": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+    "original_functional_changes": false,
+    "original_status": "?? docs/whatsapp-enterprise/",
+    "adapter_head": "0f958ee6e6421f5c446e690d013d7b1ac6edda6f",
+    "adapter_clean": true,
+    "snapshot_source_destination_git_blob_checks": 25,
+    "legacy_files_identical": [
+      "app\\Application\\Customer\\Services\\PortalAccessOtpService.php",
+      "app\\Application\\Customer\\Services\\PortalWhatsAppService.php",
+      "app\\Application\\Integracoes\\Actions\\HandleWhatsAppWebhookAction.php",
+      "app\\Http\\Controllers\\WhatsAppWebhookController.php"
+    ],
+    "adapter_patch_sha256": "7f209a808b6b6f9388074a92b1cf90e17d75956985344c8cac5e7f5805649347",
+    "local_db_unchanged_during_tests_and_demo": true,
+    "real_meta_sends": 0,
+    "real_meta_requests": 0,
+    "meta_configuration_changes": 0,
+    "production_workers_started": false,
+    "demo_worker": "loopback only; testing SQLite :memory: and Http::fake",
+    "push_executed": false,
+    "lot_09_started": false
+  },
+  "local_schema": {
+    "table_count": 67,
+    "operational_rows": 0,
+    "new_column": "template_versions.rejection_reason nullable",
+    "runner": "tools/migrate-local.php",
+    "sha256": "aef07bd2a0f913fec248ce5e46fddf6cfc0a21252a63014baf6af778f3dcb297"
+  },
+  "videos": [
+    {
+      "file": "video-01-management-ENSAIO.webm",
+      "bytes": 3743034,
+      "sha256": "1522802483498d8a3fa6beaae89de89717a25577a49b7cf232d1c13d0a4b68ac",
+      "duration": "00:00:24.84",
+      "resolution": "1440x1000",
+      "audio": false,
+      "kind": "local_simulation_rehearsal_not_meta_submission"
+    },
+    {
+      "file": "video-02-messaging-ENSAIO.webm",
+      "bytes": 3837649,
+      "sha256": "3db4b2826512228a059404eb0992045d616e85218dc9f35d351df421c09447f2",
+      "duration": "00:00:25.80",
+      "resolution": "1440x1000",
+      "audio": false,
+      "kind": "local_simulation_rehearsal_not_meta_submission"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "storage\\app\\ui-evidence\\M01-contas.png",
+      "sha256": "e375d3079c2ebd64dd993a355244277d7866b74103eaf897d66ad57b18bae1bf",
+      "bytes": 93950
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M01-movel.png",
+      "sha256": "eed0cd048a136765cfe0a38196e5057e37388cc489296a2408c0a9fbae6a3f29",
+      "bytes": 42026
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M02-atendimento.png",
+      "sha256": "dbb04383c861722cf02568c53761774ba3483023ccc30bc1e1246ac1d0f52382",
+      "bytes": 88925
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M02-inbox.png",
+      "sha256": "82a8c470e03733070a6bed8226b63d15de9e42a99dce6ba9a3496b4e97aa6db5",
+      "bytes": 97035
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M02-movel.png",
+      "sha256": "6a745ab780d0a34cad8ad1247e46b57b21f9855e37148ea5187a0c01488ddaed",
+      "bytes": 33035
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M02-resposta-nota.png",
+      "sha256": "e4eff9adaf42682684d5f7f4517d0c209cfc09a44534e82405808aab556df8f0",
+      "bytes": 104443
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M03-crm.png",
+      "sha256": "3cb4ff1a32636d3607f629813cd71f057a48f48d6b0cda6a77dbaa952badc1f0",
+      "bytes": 82522
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M03-movel.png",
+      "sha256": "d18178d2e1538ea96bfe02ec063e7f122411bbf9bbfe39e3cc422ea66dc698a5",
+      "bytes": 37006
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M04-criar-template.png",
+      "sha256": "81bbd84e4a771bb1306ffcba5076ffc023b71bb8330e4e07c0baf4d2fb9ce312",
+      "bytes": 75483
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M04-movel.png",
+      "sha256": "9b1188954a3613f57c22a4f73ae97eb0d5a901be6626ed36ae2092b335804831",
+      "bytes": 34656
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\M04-templates.png",
+      "sha256": "3cfd24cf11e0c6cf9ddf861d7aa87fb3ed5e24ca11b58779507390b7798e74be",
+      "bytes": 103999
+    }
+  ],
+  "manual_inspection": [
+    "M01 desktop",
+    "M02 desktop",
+    "M03 desktop",
+    "M04 desktop/mobile",
+    "sample video frames at 10s/12s"
+  ],
+  "remaining_for_meta_submission": [
+    "Own authorized real test environment and guarded transport homologation",
+    "Actual template creation and actual WhatsApp-client receipt evidence",
+    "Applicable app/business/reviewer/privacy requirements",
+    "Reference images for visual matching"
+  ],
+  "docs": [
+    "docs/progress/INTERFACES-M01-M04.md",
+    "docs/meta/APP-REVIEW-ROTEIROS.md",
+    "docs/operations/interface-demo.md"
+  ]
+}

@@ -8,9 +8,13 @@
     },
     "scripts": {
         "dev": "vite --host 127.0.0.1",
-        "build": "vite build"
+        "build": "vite build",
+        "test:ui": "playwright test",
+        "demo": "python tools/interface-demo/serve.py",
+        "record:ui": "node tools/interface-demo/record.mjs"
     },
     "devDependencies": {
+        "@playwright/test": "1.66.1",
         "autoprefixer": "^10.4.0",
         "laravel-vite-plugin": "^3.2.2",
         "postcss": "^8.5.0",

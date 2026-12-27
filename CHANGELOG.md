@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## Interfaces M01–M04 — 27/12/2026
+
+- Navegação e quatro interfaces preparadas para demonstração local, incluindo templates com filtros, pré-visualização, variáveis/exemplos e rejeições versionadas.
+- Correcção do contexto de empresa nos updates Livewire reais; 13 regressões PHP e oito percursos Chromium.
+- Harness isolado em memória, capturas e dois vídeos de ensaio, sem submissão Meta.
+
 ## 0.8.0 — 27/12/2026
 
 - LOTES 05–08 autorizados em conjunto: inbox privada, atendimento/SLA, CRM e campanhas/fluxos declarativos.
