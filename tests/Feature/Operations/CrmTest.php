@@ -123,6 +123,6 @@ class CrmTest extends OperationsTestCase
     {
         $u = $this->member('viewer');
         $this->expectException(HttpException::class);
-        app(Crm::class)->contact($u,['name' => 'X', 'phone' => '15550000008', 'tags' => []]);
+        app(Crm::class)->contact($u, ['name' => 'X', 'phone' => '15550000008', 'tags' => []]);
     }
 }

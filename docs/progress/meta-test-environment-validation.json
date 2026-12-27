@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-27",
+  "timezone": "Africa/Luanda",
+  "status": "isolated_local_environment_prepared_no_real_operations",
+  "root": "C:\\Users\\USER\\Projetos\\logigate-whatsapp-meta-test",
+  "branch": "codex/meta-review-environment",
+  "approved_base": "817fd024b813172462bb95e66092075de4df2be8",
+  "preflight": {
+    "environment": "meta-review-isolated",
+    "root": "C:\\Users\\USER\\Projetos\\logigate-whatsapp-meta-test",
+    "base_url": "http://127.0.0.1:8012",
+    "status": "ready_for_local_rehearsal",
+    "real_submission_ready": false,
+    "transport": "blocked",
+    "meta_assets": "not assigned",
+    "callback_registered": false,
+    "persistent_tables": 67,
+    "persistent_operational_rows": 0,
+    "sqlite_sha256": "a11df18c85c3fb56b3c72e4fc03d4b2e51a177c4db138ffc0495232a362347c0",
+    "credentials": "exclusive key present; central/Meta credentials absent",
+    "pending": [
+      "Own Meta test assets and exclusive credentials",
+      "Own HTTPS destination/callback, not the ERP callback",
+      "Separate authorization and homologation before any real operation"
+    ]
+  },
+  "isolation": {
+    "separate_vendor": "C:\\Users\\USER\\Projetos\\logigate-whatsapp-meta-test\\vendor",
+    "separate_node_modules": "C:\\Users\\USER\\Projetos\\logigate-whatsapp-meta-test\\node_modules",
+    "unique_app_key": true,
+    "source_environment_and_database_unchanged": true,
+    "persistent_data_empty": true,
+    "browser_cookie": "wae_meta_review_access",
+    "runtime_cookie": "wae_meta_review_session",
+    "server_profile": "meta-review",
+    "port": 8012,
+    "bind": "127.0.0.1",
+    "git_objects_shared": true,
+    "functional_worktrees_independent": true
+  },
+  "checks": {
+    "composer_install": "locked dependencies installed in own vendor",
+    "npm_ci": "passed in own directory",
+    "composer_validate_strict": "passed",
+    "composer_check": "passed",
+    "phpstan": {
+      "level": 6,
+      "app_files": 139,
+      "errors": 0
+    },
+    "phpunit": {
+      "tests": 251,
+      "assertions": 2170,
+      "errors": 0,
+      "failures": 0
+    },
+    "chromium": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "retries": 0,
+      "base_url": "http://127.0.0.1:8012"
+    },
+    "provisioning_boundary_tests": 2,
+    "processors_blocked": {
+      "wae:outbox": "blocked_outside_isolated_testing",
+      "wae:inbox": "blocked_outside_isolated_testing",
+      "wae:recover-attempts": "blocked_outside_isolated_testing",
+      "wae:erp-callbacks": "blocked_outside_isolated_testing",
+      "wae:inbound": "blocked_outside_isolated_testing",
+      "wae:replies": "blocked_outside_isolated_testing",
+      "wae:recover-replies": "blocked_outside_isolated_testing",
+      "wae:automation-tick": "blocked_outside_isolated_testing",
+      "wae:automation-webhooks": "blocked_outside_isolated_testing",
+      "wae:campaigns-tick": "blocked_outside_isolated_testing"
+    },
+    "build": "passed",
+    "composer_advisories": 0,
+    "npm_vulnerabilities": 0,
+    "recording_script": "two rehearsal files produced inside this environment",
+    "git_diff_check": "passed"
+  },
+  "erp_cross_process": {
+    "scenarios": [
+      {
+        "scenario": "outage_same_key_early_receipt_rollback_old_callbacks",
+        "passed": true,
+        "meta_http": "intercepted once",
+        "persistent_otp": false
+      },
+      {
+        "scenario": "otp_consumed_in_erp_before_material_pull",
+        "passed": true,
+        "meta_http": "none"
+      },
+      {
+        "scenario": "provider_unknown_never_retried_or_fallen_back",
+        "passed": true,
+        "meta_http": "intercepted once"
+      }
+    ],
+    "actual_network_requests": 0,
+    "test_databases": "SQLite :memory: in each PHP process",
+    "processes_stopped": true
+  },
+  "preservation": {
+    "enterprise_head": "817fd024b813172462bb95e66092075de4df2be8",
+    "enterprise_working_tree_clean": true,
+    "erp_head": "de464c6e01de943c34f5cfa8cf154457840d5a62",
+    "erp_functional_changes": false,
+    "erp_status": "?? docs/whatsapp-enterprise/",
+    "adapter_head": "0f958ee6e6421f5c446e690d013d7b1ac6edda6f",
+    "adapter_clean": true,
+    "guards_unchanged": true,
+    "approved_document_hashes": 25,
+    "patch_sha256": "7f209a808b6b6f9388074a92b1cf90e17d75956985344c8cac5e7f5805649347",
+    "existing_8011_process_not_changed": true
+  },
+  "actual_operations": {
+    "real_meta_requests": 0,
+    "real_meta_sends": 0,
+    "real_template_creation_or_sync": 0,
+    "meta_configuration_changes": 0,
+    "callback_registrations": 0,
+    "real_central_credentials_imported": false,
+    "erp_persistent_database_used": false,
+    "production_worker_started": false,
+    "push_executed": false
+  },
+  "recordings": [
+    {
+      "file": "storage\\app\\ui-evidence\\video-01-management-ENSAIO.webm",
+      "bytes": 3633570,
+      "sha256": "b1cd37e002903bb8df8b0d2822a0e4ea2a3a116c47763db70da7f8552960c506",
+      "type": "rehearsal_only"
+    },
+    {
+      "file": "storage\\app\\ui-evidence\\video-02-messaging-ENSAIO.webm",
+      "bytes": 8286907,
+      "sha256": "2f808cc06da816b90ca120d502ae6f56c01d04d3d9ef982b951067bb7ffc6136",
+      "type": "rehearsal_only"
+    }
+  ],
+  "pending": [
+    "Own authorized test assets and exclusive credentials; inventory remains unassigned",
+    "Own public HTTPS origin/callback and reviewer access, not provisioned in this phase",
+    "Separate real-operation authorization and homologation before evidence recording/submission"
+  ],
+  "documentation": [
+    "docs/operations/meta-test-environment.md",
+    "docs/progress/META-TEST-ENVIRONMENT.md"
+  ]
+}

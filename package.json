@@ -11,7 +11,11 @@
         "build": "vite build",
         "test:ui": "playwright test",
         "demo": "python tools/interface-demo/serve.py",
-        "record:ui": "node tools/interface-demo/record.mjs"
+        "record:ui": "node tools/interface-demo/record.mjs",
+        "review:prepare": "python tools/meta-review/bootstrap.py",
+        "review:serve": "python tools/meta-review/serve.py",
+        "review:check": "python tools/meta-review/check.py",
+        "review:test:ui": "playwright test --config=playwright.review.config.js"
     },
     "devDependencies": {
         "@playwright/test": "1.66.1",

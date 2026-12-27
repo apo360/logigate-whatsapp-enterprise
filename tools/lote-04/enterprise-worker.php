@@ -58,7 +58,7 @@ class EnterpriseWireFixture extends ErpTestCase
             app(DispatchMessage::class)->handle($a->tenant_id, $a->id);
         }
 
-return ['done' => true];
+        return ['done' => true];
     }
 
     public function deliverReceipt(array $c): array
@@ -84,7 +84,7 @@ return ['done' => true];
             $raw .= DB::table($t->name)->get()->toJson();
         }
 
-return ['state' => $m?->state, 'delivery_state' => $m?->delivery_state, 'version' => $m?->state_version, 'messages' => OutboundMessage::withoutGlobalScopes()->count(), 'otp_in_database' => isset($c['code']) && str_contains($raw, $c['code'])];
+        return ['state' => $m?->state, 'delivery_state' => $m?->delivery_state, 'version' => $m?->state_version, 'messages' => OutboundMessage::withoutGlobalScopes()->count(), 'otp_in_database' => isset($c['code']) && str_contains($raw, $c['code'])];
     }
 }
 ob_start();

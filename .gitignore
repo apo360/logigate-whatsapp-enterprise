@@ -34,3 +34,5 @@ yarn-error.log
 /storage/framework/browser-report/
 /storage/framework/browser-results/
 /storage/app/ui-evidence/
+
+/tools/meta-review/__pycache__/

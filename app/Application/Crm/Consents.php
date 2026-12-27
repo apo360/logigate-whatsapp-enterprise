@@ -31,6 +31,6 @@ final class Consents
 
     public function latest(int $contact, int $channel, string $purpose): ?ContactConsent
     {
-        return ContactConsent::where('contact_id', $contact)->where('channel_account_id',$channel)->where('purpose',$purpose)->orderByDesc('version')->first();
+        return ContactConsent::where('contact_id', $contact)->where('channel_account_id', $channel)->where('purpose', $purpose)->orderByDesc('version')->first();
     }
 }

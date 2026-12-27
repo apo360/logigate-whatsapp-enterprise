@@ -38,3 +38,7 @@ Consultar os relatórios LOTE-05.md a LOTE-08.md em docs/progress e docs/operati
 ## Interfaces M01–M04 e ensaios Meta
 
 Autorizados construção e testes das interfaces e preparação de dois percursos para whatsapp_business_management/whatsapp_business_messaging. Não equivale a autorização de transporte/submissão real. O harness tools/interface-demo só usa bootstrap de testes, loopback e dados fictícios em memória; nunca registar o seu login/fixture como rota do produto. Preservar middleware LivewireWorkspace, que envolve o pedido inteiro e limpa o contexto, e as regressões HTTP de revogação. Vídeos ENSAIO não são prova real para App Review; ver docs/meta/APP-REVIEW-ROTEIROS.md. Imagens de referência não recebidas nesta entrega.
+
+## Ambiente separado Meta Review
+
+Interfaces aprovadas; autorizado preparar um ambiente próprio para gravar dois vídeos, sem envios reais nesta fase. Worktree logigate-whatsapp-meta-test, branch codex/meta-review-environment, porta loopback 8012. Não importar .env, APP_KEY, bases ou credenciais do ERP/Enterprise original. Não provisionar/alterar activos Meta nem registar callbacks nesta preparação. O bootstrap recusa outro directório/branch e não substitui instalações existentes. SimulationOnly continua intacto; não existe flag para activar transporte real.

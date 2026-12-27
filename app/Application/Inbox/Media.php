@@ -38,6 +38,6 @@ final class Media
             abort(422, 'media_quarantined');
         }
 
-return $attachment->refresh();
+        return $attachment->refresh();
     }
 }

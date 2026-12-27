@@ -22,14 +22,21 @@ final class InterfaceDemoFixture extends OperationsTestCase
 {
     private array $catalog = [];
 
+    private string $origin = 'http://127.0.0.1:8011';
+
     public function fixture(): void {}
 
     public function boot(): void
     {
         parent::setUp();
         $this->withVite();
-        URL::forceRootUrl('http://127.0.0.1:8011');
-        config(['app.url' => 'http://127.0.0.1:8011', 'session.secure' => false, 'session.domain' => null]);
+        $this->origin = getenv('WAE_DEMO_ORIGIN') ?: 'http://127.0.0.1:8011';
+        abort_unless(in_array($this->origin, ['http://127.0.0.1:8011', 'http://127.0.0.1:8012'], true), 403);
+        URL::forceRootUrl($this->origin);
+        config(['app.url' => $this->origin, 'session.secure' => false, 'session.domain' => null]);
+        if (getenv('WAE_DEMO_PROFILE') === 'meta-review') {
+            config(['platform.review_label' => 'META TEST · SEM ENVIOS']);
+        }
         $this->tenant->update(['name' => 'Logigate · Demonstração']);
         $this->actor->update(['name' => 'Ana Martins (demo)']);
         $this->sender->update(['name' => 'Atendimento comercial', 'phone_e164' => '+15550000002']);
@@ -112,7 +119,7 @@ final class InterfaceDemoFixture extends OperationsTestCase
     {
         $engine = app('view.engine.resolver')->resolve('blade');
         $engine->forgetCompiledOrNotExpired();
-        $headers = ['HTTP_HOST' => '127.0.0.1:8011', 'SERVER_NAME' => '127.0.0.1', 'SERVER_PORT' => 8011];
+        $headers = ['HTTP_HOST' => parse_url($this->origin, PHP_URL_HOST).':'.parse_url($this->origin, PHP_URL_PORT), 'SERVER_NAME' => '127.0.0.1', 'SERVER_PORT' => parse_url($this->origin, PHP_URL_PORT)];
         foreach ($command['headers'] ?? [] as $name => $value) {
             $key = strtoupper(str_replace('-', '_', $name));
             if ($key !== 'COOKIE') {

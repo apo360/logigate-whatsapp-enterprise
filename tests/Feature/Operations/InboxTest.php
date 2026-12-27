@@ -201,8 +201,8 @@ class InboxTest extends OperationsTestCase
         $c = $this->receive('STOP');
         $contact = Contact::findOrFail($c->contact_id);
         $this->assertTrue($contact->suppressed);
-        $this->assertSame('revoked',ContactConsent::first()->state);
-        $this->assertSame(0,ConversationReply::count());
+        $this->assertSame('revoked', ContactConsent::first()->state);
+        $this->assertSame(0, ConversationReply::count());
         Http::assertNothingSent();
     }
 }

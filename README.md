@@ -35,3 +35,7 @@ Ver [relatório do LOTE 01](docs/progress/LOTE-01.md), [decisões](docs/decision
 ## Interfaces e demonstração M01–M04
 
 Nova navegação, contas, inbox, CRM e biblioteca de templates: [estado/testes](docs/progress/INTERFACES-M01-M04.md). O harness de [demonstração local](docs/operations/interface-demo.md) abre fixtures em memória sem ligar à Meta. `npm run test:ui` executa os oito percursos Chromium; `npm run record:ui` grava dois ensaios. Os [roteiros de App Review](docs/meta/APP-REVIEW-ROTEIROS.md) distinguem ensaio de evidência final. Não existe activação real nem submissão Meta nesta entrega.
+
+## Ambiente Meta Test separado
+
+Este checkout dedicado usa a porta 8012 e configuração própria, sem transportes reais. Executar `npm run review:check` e `npm run review:serve`; testes com `npm run review:test:ui`. Ver [operação](docs/operations/meta-test-environment.md) e [relatório](docs/progress/META-TEST-ENVIRONMENT.md). Os activos Meta permanecem por configurar e a preparação não altera o ERP, o Enterprise existente ou callbacks reais.

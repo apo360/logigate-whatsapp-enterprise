@@ -60,7 +60,7 @@ final class ProcessInbox
                 return false;
             }
 
-return app(ReplyReceipts::class)->apply($event, $replies->first());
+            return app(ReplyReceipts::class)->apply($event, $replies->first());
         }
         if ($attempts->count() !== 1) {
             MetaInboxEvent::whereKey($event->id)->whereIn('state', ['received', 'waiting'])->update(['state' => $attempts->count() > 1 ? 'quarantined' : 'waiting', 'reason' => $attempts->count() > 1 ? 'ambiguous_provider_id' : 'attempt_not_known', 'next_attempt_at' => now()->addSeconds(30)]);

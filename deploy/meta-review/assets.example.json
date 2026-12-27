@@ -1,0 +1,20 @@
+{
+  "environment": "meta-review-isolated",
+  "phase": "preparation_no_real_operations",
+  "permissions": [
+    "whatsapp_business_management",
+    "whatsapp_business_messaging"
+  ],
+  "meta_app_id": null,
+  "business_portfolio_id": null,
+  "waba_id": null,
+  "phone_number_id": null,
+  "authorized_test_recipient": null,
+  "public_https_origin": null,
+  "callback_url": null,
+  "callback_registered": false,
+  "own_credentials_provisioned": false,
+  "transport_enabled": false,
+  "approved_real_send": false,
+  "secrets": "Do not put tokens, app secrets or OTP in this inventory; exclusive secret storage is pending."
+}

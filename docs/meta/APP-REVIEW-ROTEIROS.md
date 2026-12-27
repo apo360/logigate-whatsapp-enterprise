@@ -45,3 +45,7 @@ O ensaio local mostra resposta fictícia, nota interna, CRM e atendimento. Não 
 Autenticação/OTP continua no ERP; a biblioteca pode consultar modelos AUTHENTICATION, mas não transfere a propriedade dos códigos para a inbox/CRM. O campo rejected_reason e os componentes de exemplo seguem o contrato documentado: [referência oficial de templates](https://developers.facebook.com/docs/graph-api/reference/whats-app-business-hsm/).
 
 Estado desta entrega: interface e ensaios locais testados; gravação final de evidência real e submissão Meta pendentes. Nenhum vídeo garante aprovação.
+
+## Ambiente separado preparado em 27/12/2026
+
+Interfaces aprovadas; a preparação do ambiente foi autorizada sem envios reais. O checkout logigate-whatsapp-meta-test está separado e usa a porta loopback 8012. Acesso/arranque/testes em ../operations/meta-test-environment.md. O inventário de activos reais permanece vazio; esta autorização não activa transporte, não regista callback nem submete vídeos à Meta.
