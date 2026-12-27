@@ -11,7 +11,7 @@
         @auth
             <nav aria-label="Navegação principal" class="flex flex-wrap items-center gap-4 text-sm">
                 <a href="{{ route('tenants.index') }}">Empresas</a>
-                @if(session('tenant_id'))<a href="{{ route('channels.index') }}">WhatsApp</a>@endif
+                @if(session('tenant_id'))<a href="{{ route('channels.index') }}">WhatsApp</a><a href="{{ route('communication.index') }}">Comunicação</a>@endif
                 <form method="post" action="{{ route('logout') }}">@csrf<button type="submit" class="rounded border border-slate-600 px-3 py-2">Sair</button></form>
             </nav>
         @endauth

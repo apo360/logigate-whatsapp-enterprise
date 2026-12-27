@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.3.0 — 27/12/2026
+
+- Núcleo Meta exclusivamente simulado, catálogo versionado e criação idempotente de templates UTILITY.
+- Submissão cifrada/idempotente, tentativas históricas, outbox durável e worker sem reenvio de resultados incertos.
+- Inbox assinado, correlação histórica e ledger de estados sem regressão.
+- Vista de metadados, permissões, schema e provas de falhas/recuperação.
+- ERP e Meta actual preservados; LOTE 04 não iniciado.
+
 ## 0.2.0 — 26/12/2026
 
 - Identidade central com contratos simulados, sessões cifradas e revogação assinada.

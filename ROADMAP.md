@@ -5,7 +5,7 @@
 | 00 | Aprovado pelo utilizador | Auditoria do ERP e preparação da extracção |
 | 01 | Concluído localmente | Fundação autónoma e checks reproduzíveis |
 | 02 | Implementado/validado localmente; activação central pendente | Identidade, empresas, permissões e canais |
-| 03 | Não iniciado | Transporte Meta, templates, outbox/inbox e estados |
+| 03 | Implementado/validado em simulação isolada; sem activação Meta | Cliente Meta, templates, envio simulado, outbox/inbox, filas e estados |
 | 04 | Não iniciado | Integração ERP, OTP, migração e rollback |
 | 05–07 | Não iniciados | Inbox, atendimento e CRM |
 | 08–09 | Não iniciados | Automação/campanhas e IA |

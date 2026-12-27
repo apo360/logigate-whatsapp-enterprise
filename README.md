@@ -1,12 +1,12 @@
 # Logigate WhatsApp Enterprise
 
-Produto autónomo com os LOTES 01 e 02 implementados e validados localmente. Laravel 12, PHP 8.4.1+, Livewire 3, Blade, Tailwind 3 e Spatie Permission. O ERP e a integração Meta existentes não foram alterados.
+Produto autónomo com os LOTES 01, 02 e 03 implementados e validados localmente. Laravel 12, PHP 8.4.1+, Livewire 3, Blade, Tailwind 3 e Spatie Permission. O ERP e a integração Meta existentes não foram alterados.
 
 ## Estado
 
 Disponíveis: fundação modular, identidade central preparada, MFA, empresas/memberships, permissões por tenant e gestão local de contas/números/credenciais cifradas. A integração central é testada com mocks e está desactivada por omissão, à espera de credenciais exclusivas. O vínculo inicial a empresas tem provisionamento manual verificado, sem directório central inventado.
 
-Não existe transporte Meta, envio, caixa de entrada ou integração com o portal do ERP. Não é uma release pronta para produção. Ver o [relatório LOTE 02](docs/progress/LOTE-02.md) e a [operação](docs/operations/lote-02.md).
+O núcleo Meta está implementado exclusivamente para testes isolados: templates, submissão idempotente, fila/outbox/inbox e estados. Não há envios reais, caixa de entrada de clientes ou integração com o portal do ERP. Não é uma release pronta para produção. Ver o [relatório LOTE 03](docs/progress/LOTE-03.md) e a [operação](docs/operations/lote-03.md).
 
 ## Preparação local
 
@@ -15,7 +15,7 @@ Requisitos: PHP 8.4.1+ com extensões indicadas pelo Composer, Node 24 e Compose
 1. Executar `composer install` e `npm ci`.
 2. Numa instalação nova, criar `.env` a partir **deste** `.env.example`, sem importar ambientes de outros projectos.
 3. Apenas numa instalação nova sem APP_KEY, executar `php artisan key:generate` para gerar uma chave exclusiva, nunca versionada. Não substituir um .env existente nem regenerar a chave de uma instalação com segredos cifrados.
-4. Criar um ficheiro SQLite vazio em `database/development.sqlite`, caso ainda não exista. Para identidade e canais, executar `php tools/migrate-local.php`; o executor só aceita este SQLite local.
+4. Criar um ficheiro SQLite vazio em `database/development.sqlite`, caso ainda não exista. Para o schema local, executar `php tools/migrate-local.php`; o executor só aceita este SQLite local.
 5. Executar `npm run build` e `php artisan serve --host=127.0.0.1 --port=8010`.
 
 A chave e o SQLite locais são ignorados pelo Git. A porta 8010 evita a porta 8000 documentada para o ERP. O servidor não é iniciado automaticamente por este lote.
@@ -28,6 +28,6 @@ SQLite serve o desenvolvimento inicial e o isolamento dos testes; MySQL é o alv
 
 ## Operação e evolução
 
-HTTP de saída pelo cliente Laravel é bloqueado por omissão; email usa array, fila null e broadcasting null. Esta protecção não é uma firewall do sistema operativo. Não existem adapters de fornecedor. Não activar OUTBOUND_HTTP_ENABLED antes do lote de integração autorizado.
+HTTP de saída pelo cliente Laravel é bloqueado por omissão; email usa array, fila null e broadcasting null. Esta protecção não é uma firewall do sistema operativo. O adapter Meta exige testes com SQLite :memory: isolado e Http::fake; não existe modo real activável por configuração. Os comandos de fila/inbox não são agendados. Não activar OUTBOUND_HTTP_ENABLED sem autorização específica.
 
 Ver [relatório do LOTE 01](docs/progress/LOTE-01.md), [decisões](docs/decisions/ADR-001-foundation.md), [operação](docs/operations/local-development.md), [roadmap](ROADMAP.md) e [segurança](SECURITY.md). Laravel 12 recebe correcções de segurança até 24/02/2027 segundo a fonte oficial consultada; planear actualização antes do lançamento. A escolha da app Meta, o contrato central e a estratégia de transporte OTP continuam pendentes dos lotes próprios.

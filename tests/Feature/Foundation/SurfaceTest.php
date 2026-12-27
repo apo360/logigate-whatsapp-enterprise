@@ -20,8 +20,8 @@ class SurfaceTest extends TestCase
         $this->getJson('/api/v1/status')->assertOk()->assertExactJson([
             'status' => 'ok',
             'name' => 'Logigate WhatsApp Enterprise',
-            'version' => '0.2.0',
-            'stage' => 'identity_and_channels',
+            'version' => '0.3.0',
+            'stage' => 'messaging_core',
         ]);
 
         $this->assertSame([], DB::getConnections());

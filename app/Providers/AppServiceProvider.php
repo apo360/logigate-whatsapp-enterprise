@@ -4,8 +4,11 @@ namespace App\Providers;
 
 use App\Application\Organization\PermissionCatalog;
 use App\Domain\Identity\CentralIdentityProvider;
+use App\Domain\Messaging\MessagingProvider;
+use App\Domain\Messaging\TemplateProvider;
 use App\Domain\System\SystemStatus;
 use App\Infrastructure\Identity\HongaIdentityProvider;
+use App\Infrastructure\Messaging\MetaClient;
 use App\Models\BusinessAccount;
 use App\Models\ChannelAccount;
 use App\Models\User;
@@ -27,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
             name: (string) config('app.name'), version: (string) config('platform.version'), stage: (string) config('platform.stage'),
         ));
         $this->app->scoped(TenantContext::class);
+        $this->app->bind(MessagingProvider::class, MetaClient::class);
+        $this->app->bind(TemplateProvider::class, MetaClient::class);
         $this->app->bind(CentralIdentityProvider::class, HongaIdentityProvider::class);
     }
 

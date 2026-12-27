@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '0.2.0',
-    'stage' => 'identity_and_channels',
+    'version' => '0.3.0',
+    'stage' => 'messaging_core',
     'outbound_http_enabled' => (bool) env('OUTBOUND_HTTP_ENABLED', false),
 ];
