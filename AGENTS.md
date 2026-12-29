@@ -67,3 +67,8 @@ O utilizador esclareceu que nÃ£o pretende apontar qualquer subdomÃ­nio nesta
 ## Consolidação no Enterprise — 29/12/2026
 
 O utilizador autorizou integrar a worktree de teste no logigate-whatsapp-enterprise e remover a pasta logigate-whatsapp-meta-test. A raiz actual é logigate-whatsapp-enterprise, branch codex/interfaces-meta-review. As referências anteriores à worktree de teste são históricas. O perfil Meta local passa a usar storage/app/meta-review/local.env e database/meta-review.sqlite; nunca substituir .env nem database/development.sqlite. Os scripts review:check e review:serve usam este perfil, mantendo loopback 8012 e fixtures em memória. O arquivo privado em storage/app/consolidation conserva os ficheiros locais anteriores e os seus hashes, fora do Git. Manter ERP, EC2, DNS, integração Meta e SimulationOnly preservados. A consolidação não publica código nem activa transporte.
+
+
+## Independência e retirada local no ERP — 29/12/2026
+
+O utilizador solicitou comparar os produtos e retirar o WhatsApp do ERP. O desenvolvimento WhatsApp pertence exclusivamente a esta pasta Enterprise. Foi preparada a retirada no código do ERP numa branch isolada, sem publicação/deploy ou alterações externas. A proibição anterior de tocar no ERP aplica-se fora desse escopo específico. Não transferir credenciais, APP_KEY ou bases. O adapter LOTE 04 é opcional e desactivado, e o patch preservado é histórico, não deve ser aplicado ao ERP retirado. Independência do ERP não dispensa configurar a identidade central própria nem a app Meta dedicada. Não activar transporte ou alterar o callback actual. Ver docs/operations/erp-separation.md.

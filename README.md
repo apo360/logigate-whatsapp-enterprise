@@ -36,6 +36,11 @@ Ver [relatório do LOTE 01](docs/progress/LOTE-01.md), [decisões](docs/decision
 
 Nova navegação, contas, inbox, CRM e biblioteca de templates: [estado/testes](docs/progress/INTERFACES-M01-M04.md). O harness de [demonstração local](docs/operations/interface-demo.md) abre fixtures em memória sem ligar à Meta. `npm run test:ui` executa os oito percursos Chromium; `npm run record:ui` grava dois ensaios. Os [roteiros de App Review](docs/meta/APP-REVIEW-ROTEIROS.md) distinguem ensaio de evidência final. Não existe activação real nem submissão Meta nesta entrega.
 
-## Ambiente Meta Test separado
+## Perfil Meta Test no Enterprise
 
-Este checkout dedicado usa a porta 8012 e configuração própria, sem transportes reais. Executar `npm run review:check` e `npm run review:serve`; testes com `npm run review:test:ui`. Ver [operação](docs/operations/meta-test-environment.md) e [relatório](docs/progress/META-TEST-ENVIRONMENT.md). Os activos Meta permanecem por configurar e a preparação não altera o ERP, o Enterprise existente ou callbacks reais.
+O desenvolvimento e os testes decorrem nesta pasta `logigate-whatsapp-enterprise`. O perfil privado usa `storage/app/meta-review/local.env`, `database/meta-review.sqlite` e loopback 8012, sem transportes reais. A antiga pasta de teste foi consolidada e removida. Executar `npm run review:check` e `npm run review:serve`; testes com `npm run review:test:ui`. Ver [operação](docs/operations/meta-test-environment.md) e [relatório](docs/progress/META-TEST-ENVIRONMENT.md). Os activos Meta permanecem por configurar e a preparação não altera o ERP, o Enterprise existente ou callbacks reais.
+
+
+## Independência do ERP
+
+A aplicação tem Composer, frontend, configuração, chave e base próprios. `config/erp.php` mantém o adapter opcional desactivado; M01–M04 não requerem registos, credenciais ou disponibilidade do Aduaneiro. A identidade central Honga Yetu é um serviço separado, com contrato e credenciais próprios por configurar; não corresponde ao ERP. O ensaio em memória permite trabalhar nas interfaces localmente. Ver [comparação e separação](docs/operations/erp-separation.md). A app Meta dedicada e o callback HTTPS de teste continuam pendentes. A remoção local no ERP está numa branch distinta, sem deploy em produção.
