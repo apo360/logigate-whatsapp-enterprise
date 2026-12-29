@@ -54,3 +54,7 @@ Autorizada explicitamente a validação do token privado e dos activos fornecido
 ## Preparação da transferência do teste Enterprise — 29/12/2026
 
 Autorizado localizar o callback actual por GET e preparar exclusivamente o teste WhatsApp Enterprise para logigate.hongayetu.com. Não alterar o ERP nem a integração/app/callback actuais. tools/meta-review/transfer.py produz apenas um pacote local sem segredos, bases ou harness público; não publica nem instala no servidor. O callback confirmado permanece https://aduaneiro.hongayetu.com/api/webhooks/whatsapp. A configuração remota depende de inventário autenticado do virtual host; não assumir que o domínio está livre. Ver docs/operations/logigate-test-transfer.md.
+
+## Migração inicial para a EC2 de teste — 29/12/2026
+
+O utilizador criou logigate-cpaas e autorizou preparar o servidor e começar a migrar o Enterprise. Autorizados instalação do runtime, directório exclusivo, chave/configuração novas e base de teste vazia apenas nessa EC2. Preservar ERP, app Meta, callbacks e DNS actuais; nenhum envio real. A instância está na VPC padrão, com SG próprio; não afirmar VPC exclusiva. deploy/ec2 prepara ingresso só em loopback e PHP sem rede, mantendo SimulationOnly intacto. Não publicar o harness local nem importar credenciais/bases. A chave SSH permanece em Downloads, fora de pacotes e Git.
