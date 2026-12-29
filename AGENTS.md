@@ -50,3 +50,7 @@ Autorizada a configuração dos activos no ambiente de teste, sem envios reais e
 ## Validação Meta apenas por consultas — 29/12/2026
 
 Autorizada explicitamente a validação do token privado e dos activos fornecidos apenas por GET. tools/meta-review/readonly.py é independente do transporte Laravel, usa o host Graph fixo e uma lista fechada de consultas, não segue redirects e não regista token, URLs autenticadas nem mensagens brutas de erro. O relatório filtrado fica em storage/app/meta-review/meta-readonly-validation.json, ignorado pelo Git. Esta autorização não permite envios, registos, subscrições, alterações de permissões/callbacks ou activação de transporte. SimulationOnly e os bootstraps de teste permanecem intactos.
+
+## Preparação da transferência do teste Enterprise — 29/12/2026
+
+Autorizado localizar o callback actual por GET e preparar exclusivamente o teste WhatsApp Enterprise para logigate.hongayetu.com. Não alterar o ERP nem a integração/app/callback actuais. tools/meta-review/transfer.py produz apenas um pacote local sem segredos, bases ou harness público; não publica nem instala no servidor. O callback confirmado permanece https://aduaneiro.hongayetu.com/api/webhooks/whatsapp. A configuração remota depende de inventário autenticado do virtual host; não assumir que o domínio está livre. Ver docs/operations/logigate-test-transfer.md.
