@@ -1,19 +1,19 @@
-"""Provision only this dedicated worktree; never read an existing application's .env."""
+"""Provision the private review profile; never replace the application .env."""
 import base64, hashlib, json, secrets, subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-EXPECTED_NAME='logigate-whatsapp-meta-test'
-BRANCH='codex/meta-review-environment'
+EXPECTED_NAME='logigate-whatsapp-enterprise'
+BRANCH='codex/interfaces-meta-review'
 def provision(root=ROOT):
     root=Path(root).resolve()
-    if root.name!=EXPECTED_NAME or root.is_symlink():raise RuntimeError('Preparação recusada fora da worktree dedicada.')
+    if root.name!=EXPECTED_NAME or root.is_symlink():raise RuntimeError('PreparaÃ§Ã£o recusada fora da worktree dedicada.')
     branch=subprocess.check_output(['git','-C',str(root),'branch','--show-current'],text=True).strip()
     if branch!=BRANCH:raise RuntimeError('Branch de teste inesperada.')
-    env=root/'.env';db=root/'database/development.sqlite'
-    if env.exists():raise RuntimeError('.env já existe; não substituir a chave ou configuração de uma instalação.')
-    if db.exists() and db.stat().st_size:raise RuntimeError('A base local já contém schema; não substituir.')
+    env=root/'storage/app/meta-review/local.env';db=root/'database/meta-review.sqlite'
+    if env.exists():raise RuntimeError('.env jÃ¡ existe; nÃ£o substituir a chave ou configuraÃ§Ã£o de uma instalaÃ§Ã£o.')
+    if db.exists() and db.stat().st_size:raise RuntimeError('A base local jÃ¡ contÃ©m schema; nÃ£o substituir.')
     values={
-        'APP_NAME':'"Logigate WhatsApp · Meta Test"','APP_ENV':'local','APP_DEBUG':'false',
+        'APP_NAME':'"Logigate WhatsApp Â· Meta Test"','APP_ENV':'local','APP_DEBUG':'false',
         'APP_KEY':'base64:'+base64.b64encode(secrets.token_bytes(32)).decode(),
         'APP_URL':'http://127.0.0.1:8012','APP_LOCALE':'pt_AO','APP_FALLBACK_LOCALE':'en',
         'APP_MAINTENANCE_DRIVER':'file','BCRYPT_ROUNDS':'12','LOG_CHANNEL':'stack','LOG_STACK':'single','LOG_LEVEL':'info',
@@ -26,6 +26,7 @@ def provision(root=ROOT):
         'HONGA_AUTH_CLIENT_ID':'','HONGA_AUTH_CLIENT_SECRET':'',
         'HONGA_AUTH_REDIRECT_URI':'http://127.0.0.1:8012/auth/central/callback','HONGA_WEBHOOK_SECRET':''
     }
+    env.parent.mkdir(parents=True,exist_ok=True)
     with env.open('x',encoding='utf-8',newline='\n') as f:f.write('\n'.join(k+'='+v for k,v in values.items())+'\n')
     db.parent.mkdir(parents=True,exist_ok=True);db.touch(exist_ok=True)
     directory=root/'storage/app/meta-review';directory.mkdir(parents=True,exist_ok=True)

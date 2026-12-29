@@ -4,13 +4,13 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[2]
-ARGS=argparse.ArgumentParser(description='Demonstração isolada; transporte real bloqueado')
+ARGS=argparse.ArgumentParser(description='DemonstraÃ§Ã£o isolada; transporte real bloqueado')
 ARGS.add_argument('--port',type=int,choices=[8011,8012],default=8011)
 PORT=ARGS.parse_args().port
 ORIGIN=f'http://127.0.0.1:{PORT}'
 COOKIE='wae_meta_review_access' if PORT==8012 else 'wae_demo_access'
 PROFILE='meta-review' if PORT==8012 else 'demo'
-if PORT==8012 and ROOT.name!='logigate-whatsapp-meta-test':raise SystemExit('A porta de revisão só pode ser usada no checkout dedicado.')
+if PORT==8012 and ROOT.name!='logigate-whatsapp-enterprise':raise SystemExit('A porta de revisÃ£o sÃ³ pode ser usada no checkout dedicado.')
 TOKEN=secrets.token_urlsafe(32)
 LOCK=threading.Lock()
 class Handler(BaseHTTPRequestHandler):
