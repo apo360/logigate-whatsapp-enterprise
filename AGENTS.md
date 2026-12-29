@@ -46,3 +46,7 @@ Interfaces aprovadas; autorizado preparar um ambiente próprio para gravar dois 
 ## Recolha de activos Meta — 29/12/2026
 
 Autorizada a configuração dos activos no ambiente de teste, sem envios reais e preservando a integração existente. A recolha local admite IDs/metadados fornecidos pelo utilizador, ainda não verificados. Não implica autorização para substituir callback de app partilhada, criar/sincronizar templates reais ou activar transporte. Confirmar app_relationship antes de alterações externas. Nenhum segredo deve entrar em inputs JSON, inventário, logs ou Git; os guards de envio permanecem intactos.
+
+## Validação Meta apenas por consultas — 29/12/2026
+
+Autorizada explicitamente a validação do token privado e dos activos fornecidos apenas por GET. tools/meta-review/readonly.py é independente do transporte Laravel, usa o host Graph fixo e uma lista fechada de consultas, não segue redirects e não regista token, URLs autenticadas nem mensagens brutas de erro. O relatório filtrado fica em storage/app/meta-review/meta-readonly-validation.json, ignorado pelo Git. Esta autorização não permite envios, registos, subscrições, alterações de permissões/callbacks ou activação de transporte. SimulationOnly e os bootstraps de teste permanecem intactos.

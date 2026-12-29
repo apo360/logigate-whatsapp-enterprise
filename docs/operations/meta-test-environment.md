@@ -79,3 +79,13 @@ Não incluir Access Token, App Secret, senhas ou códigos no JSON ou no chat. Es
 Se a app for partilhada com o ERP ou essa relação for desconhecida, a decisão de separação de callbacks fica pendente. Não substituir o callback actual nem executar o botão de teste/envio no painel nesta recolha. Mesmo com IDs completos, os quatro flags de activação permanecem false e SimulationOnly mantém o bloqueio.
 
 Referência dos activos e permissões: [colecção oficial Meta](https://www.postman.com/meta/whatsapp-business-platform/collection/wlk6lh4/whatsapp-cloud-api). Nenhuma chamada autenticada à Meta foi efectuada nesta preparação.
+
+## Validação autorizada por GET — 29/12/2026
+
+Após autorização expressa, executar `python tools/meta-review/readonly.py` apenas nesta worktree. O token é lido directamente de storage/app/meta-review/credentials.env; nunca o passar por argumentos, JSON, logs ou Git. O relatório privado filtrado está em storage/app/meta-review/meta-readonly-validation.json. O utilitário faz no máximo nove GET aos IDs do inventário, sem seguir redirects, sem arrancar Laravel e sem alterar a integração. Metadados que indiquem token inválido ou app diferente interrompem a execução. A falta de acesso a uma consulta deve ficar como não verificada; não corrigir permissões automaticamente.
+
+Na consulta de 29/12/2026, o token USER estava válido, correspondia à app esperada e continha whatsapp_business_management e whatsapp_business_messaging. App, WABA, número e portefólio eram acessíveis; a associação do número à WABA foi confirmada. A propriedade da WABA pelo portefólio não foi confirmada: HTTP 403, código Meta 200. A app esperada não apareceu na lista de subscrições devolvida. Não foram alteradas subscrições.
+
+O número devolveu code_verification_status=EXPIRED. Este é o estado de verificação do número, distinto da validade do token; não foi feito qualquer pedido de código ou registo. O callback observado ao nível da app aponta ao domínio aduaneiro.hongayetu.com; o relatório conserva apenas domínio e impressão SHA-256, sem caminho ou parâmetros. Não foi substituído ou registado callback.
+
+Estas consultas não provam capacidade de entrega/recepção nem tornam o ambiente pronto para App Review. O transporte da aplicação continua bloqueado. O token é temporário e a validade deve ser novamente confirmada quando houver autorização para a fase seguinte; não o renovar ou activar operações automaticamente. Para testar o verificador sem rede: `python tools/meta-review/test_readonly.py`.
