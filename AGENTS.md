@@ -58,3 +58,7 @@ Autorizado localizar o callback actual por GET e preparar exclusivamente o teste
 ## Migração inicial para a EC2 de teste — 29/12/2026
 
 O utilizador criou logigate-cpaas e autorizou preparar o servidor e começar a migrar o Enterprise. Autorizados instalação do runtime, directório exclusivo, chave/configuração novas e base de teste vazia apenas nessa EC2. Preservar ERP, app Meta, callbacks e DNS actuais; nenhum envio real. A instância está na VPC padrão, com SG próprio; não afirmar VPC exclusiva. deploy/ec2 prepara ingresso só em loopback e PHP sem rede, mantendo SimulationOnly intacto. Não publicar o harness local nem importar credenciais/bases. A chave SSH permanece em Downloads, fora de pacotes e Git.
+
+## Fluxo Windows → GitHub → EC2 — 29/12/2026
+
+O utilizador esclareceu que não pretende apontar qualquer subdomínio nesta fase. Windows é a origem do desenvolvimento, GitHub serve o versionamento/CI e a EC2 é o teste online. Esta orientação substitui o destino de domínio previsto na preparação anterior; não alterar DNS. A instalação privada inicial não equivale a callback público nem a deploy integrado com GitHub. Identificar o repositório remoto antes de publicar código. Preservar segredos fora do Git, shared exclusivo da EC2, SimulationOnly e o callback da app actual. Ver deploy/ec2/README.md para o estado e as etapas pendentes.
