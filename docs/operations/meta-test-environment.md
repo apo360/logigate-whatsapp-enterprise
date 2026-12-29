@@ -29,7 +29,7 @@ npm run review:serve
 
 Se o servidor já estiver em execução, abrir o URL temporário actual em storage/logs/interface-demo.json. O arranque imprime esse URL. A entrada inicia apenas a sessão fictícia; não é login alternativo na aplicação normal. O navegador mostra META TEST · SEM ENVIOS e o aviso de simulação. Não publicar nem encaminhar esta porta para a Internet.
 
-O arranque exige o preflight. O inspector verifica o directório/branch, a chave, a base exclusiva vazia, os bloqueios de HTTP/filas/email/broadcast/central e o inventário de activos vazio. Um segundo arranque não substitui o processo existente nem os seus logs: a porta é reservada antes de criar o worker.
+O arranque exige o preflight. O inspector verifica o directório/branch, a chave, a base exclusiva vazia, os bloqueios de HTTP/filas/email/broadcast/central e o inventário de activos vazio ou apenas com IDs não verificados, mantendo os bloqueios. Um segundo arranque não substitui o processo existente nem os seus logs: a porta é reservada antes de criar o worker.
 
 O wrapper lê só configuração local desta worktree. O worker de ensaio usa o bootstrap de testes e chave efémera, remove todas as ligações persistentes antes dos providers e intercepta HTTP. O inventário storage/app/meta-review/assets.json não contém segredos e não é publicado por HTTP. .env, storage, tests, tools, deploy e vendor não são recursos web do bridge.
 
@@ -65,3 +65,17 @@ O inventário deploy/meta-review/assets.example.json define os campos ainda por 
 Não preencher esse ficheiro para tentar activar envios: ele não é uma configuração do provider. SimulationOnly está intacto e não existe activação de transporte por flag .env. A fase de operação real exigirá autorização separada e homologação dos activos/destinos e credenciais exclusivos, preservando o ERP e a integração actual.
 
 Para os dois ficheiros finais de aprovação ainda faltam evidência real de criação de template e recepção visível no cliente WhatsApp, num ambiente autorizado. HTTPS público, registo de callback, acesso do revisor e submissão não foram executados nesta preparação. Ver ../meta/APP-REVIEW-ROTEIROS.md. Não se promete aprovação da Meta.
+
+## Recolha de activos autorizada — 29/12/2026
+
+A configuração dos activos de teste foi autorizada sem envios reais. O importador offline recebe apenas IDs/metadados fornecidos pelo utilizador; não valida essas informações na Meta, não associa canais no provider e não altera os callbacks.
+
+Dados iniciais: App ID, Business Portfolio ID, WABA ID, Phone Number ID, telefone exibido e indicação de a app/número serem separados ou partilhados com o ERP. A origem HTTPS pode ficar pendente. O destinatário de teste só será necessário numa fase de comunicação autorizada.
+
+Usar o modelo deploy/meta-review/assets-input.example.json num ficheiro privado e executar `npm run review:assets -- --input CAMINHO_DO_FICHEIRO`. Os IDs devem ser strings numéricas, não números JSON. O resultado só actualiza storage/app/meta-review/assets.json, fora do Git. Estados: IDs ainda não fornecidos ou fornecidos/não verificados. O preflight nunca marca a submissão real como pronta.
+
+Não incluir Access Token, App Secret, senhas ou códigos no JSON ou no chat. Esses segredos serão tratados separadamente em armazenamento local privado quando forem necessários; o verify token será gerado localmente. Não reutilizar credenciais do ERP.
+
+Se a app for partilhada com o ERP ou essa relação for desconhecida, a decisão de separação de callbacks fica pendente. Não substituir o callback actual nem executar o botão de teste/envio no painel nesta recolha. Mesmo com IDs completos, os quatro flags de activação permanecem false e SimulationOnly mantém o bloqueio.
+
+Referência dos activos e permissões: [colecção oficial Meta](https://www.postman.com/meta/whatsapp-business-platform/collection/wlk6lh4/whatsapp-cloud-api). Nenhuma chamada autenticada à Meta foi efectuada nesta preparação.

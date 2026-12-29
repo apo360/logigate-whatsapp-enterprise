@@ -1,6 +1,7 @@
 """Read-only preflight for the dedicated review environment; no provider/API requests."""
 import base64, hashlib, json, sqlite3, subprocess, sys
 from pathlib import Path
+from inventory import validate_inventory
 ROOT=Path(__file__).resolve().parents[2]
 
 def inspect(root=ROOT):
@@ -21,10 +22,7 @@ def inspect(root=ROOT):
     for key in ['HONGA_AUTH_CLIENT_ID','HONGA_AUTH_CLIENT_SECRET','HONGA_WEBHOOK_SECRET']:
         if values.get(key):raise RuntimeError('Não são esperadas credenciais nesta fase: '+key)
     inventory=json.loads((root/'storage/app/meta-review/assets.json').read_text(encoding='utf-8'))
-    for key in ['meta_app_id','business_portfolio_id','waba_id','phone_number_id','authorized_test_recipient','public_https_origin','callback_url']:
-        if inventory.get(key) is not None:raise RuntimeError('Activo real não autorizado nesta preparação: '+key)
-    for key in ['callback_registered','own_credentials_provisioned','transport_enabled','approved_real_send']:
-        if inventory.get(key) is not False:raise RuntimeError('Activação inesperada: '+key)
+    identifiers_complete=validate_inventory(inventory)
     connection=sqlite3.connect(db.as_uri()+'?mode=ro',uri=True)
     tables=[r[0] for r in connection.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'")]
     if len(tables)!=67:raise RuntimeError('Schema incompleto; usar apenas tools/migrate-local.php neste ambiente.')
@@ -32,7 +30,7 @@ def inspect(root=ROOT):
     if rows:raise RuntimeError('A base persistente deve permanecer sem dados operacionais nesta fase.')
     if connection.execute('pragma foreign_key_check').fetchall():raise RuntimeError('Integridade de schema inválida.')
     connection.close()
-    return {'environment':'meta-review-isolated','root':str(root),'base_url':required['APP_URL'],'status':'ready_for_local_rehearsal','real_submission_ready':False,'transport':'blocked','meta_assets':'not assigned','callback_registered':False,'persistent_tables':len(tables),'persistent_operational_rows':rows,'sqlite_sha256':hashlib.sha256(db.read_bytes()).hexdigest(),'credentials':'exclusive key present; central/Meta credentials absent','pending':['Own Meta test assets and exclusive credentials','Own HTTPS destination/callback, not the ERP callback','Separate authorization and homologation before any real operation']}
+    return {'environment':'meta-review-isolated','root':str(root),'base_url':required['APP_URL'],'status':'ready_for_local_rehearsal','real_submission_ready':False,'transport':'blocked','meta_assets':'supplied_unverified' if any(inventory.get(key) is not None for key in ['meta_app_id','waba_id','phone_number_id']) else 'not assigned','identifiers_complete':identifiers_complete,'app_relationship':inventory.get('app_relationship','unknown'),'callback_registered':False,'persistent_tables':len(tables),'persistent_operational_rows':rows,'sqlite_sha256':hashlib.sha256(db.read_bytes()).hexdigest(),'credentials':'exclusive key present; central/Meta credentials absent','pending':['Own Meta test assets and exclusive credentials','Own HTTPS destination/callback, not the ERP callback','Separate authorization and homologation before any real operation']}
 
 if __name__=='__main__':
     try:print(json.dumps(inspect(),ensure_ascii=True,indent=2))

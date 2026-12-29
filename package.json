@@ -15,7 +15,8 @@
         "review:prepare": "python tools/meta-review/bootstrap.py",
         "review:serve": "python tools/meta-review/serve.py",
         "review:check": "python tools/meta-review/check.py",
-        "review:test:ui": "playwright test --config=playwright.review.config.js"
+        "review:test:ui": "playwright test --config=playwright.review.config.js",
+        "review:assets": "python tools/meta-review/assets.py"
     },
     "devDependencies": {
         "@playwright/test": "1.66.1",

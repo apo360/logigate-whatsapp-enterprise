@@ -42,3 +42,7 @@ Autorizados construção e testes das interfaces e preparação de dois percurso
 ## Ambiente separado Meta Review
 
 Interfaces aprovadas; autorizado preparar um ambiente próprio para gravar dois vídeos, sem envios reais nesta fase. Worktree logigate-whatsapp-meta-test, branch codex/meta-review-environment, porta loopback 8012. Não importar .env, APP_KEY, bases ou credenciais do ERP/Enterprise original. Não provisionar/alterar activos Meta nem registar callbacks nesta preparação. O bootstrap recusa outro directório/branch e não substitui instalações existentes. SimulationOnly continua intacto; não existe flag para activar transporte real.
+
+## Recolha de activos Meta — 29/12/2026
+
+Autorizada a configuração dos activos no ambiente de teste, sem envios reais e preservando a integração existente. A recolha local admite IDs/metadados fornecidos pelo utilizador, ainda não verificados. Não implica autorização para substituir callback de app partilhada, criar/sincronizar templates reais ou activar transporte. Confirmar app_relationship antes de alterações externas. Nenhum segredo deve entrar em inputs JSON, inventário, logs ou Git; os guards de envio permanecem intactos.
